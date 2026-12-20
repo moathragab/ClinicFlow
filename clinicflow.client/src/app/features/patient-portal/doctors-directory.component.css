@@ -1,0 +1,35 @@
+.page-stack { display: flex; flex-direction: column; gap: 1.15rem; }
+.dir-head { padding: 1.35rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.85rem; }
+.dir-title { margin: 0; font-size: 1.55rem; font-weight: 800; }
+.dir-sub { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--t-muted); }
+.dir-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.filter-search { width: 230px; max-width: 100%; }
+.filter-select { width: 220px; max-width: 100%; }
+@media (max-width: 600px) {
+  .dir-filters { width: 100%; }
+  .filter-search, .filter-select { width: 100%; }
+}
+.skel-card { height: 210px; }
+.empty-card { padding: 2rem; text-align: center; color: var(--t-muted); }
+
+.doc-card { padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
+.doc-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.doc-identity { display: flex; align-items: center; gap: 0.75rem; }
+.doc-avatar { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; }
+.doc-initials {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--c-1), var(--c-2));
+  color: #051113; font-weight: 800; display: flex; align-items: center; justify-content: center;
+}
+.doc-name { font-weight: 700; font-size: 1rem; }
+.doc-spec { font-size: 0.78rem; color: var(--c-1); font-weight: 600; }
+.doc-rating { color: var(--c-w); font-weight: 700; font-size: 0.86rem; }
+.doc-bio { margin: 0.85rem 0 0; font-size: 0.84rem; line-height: 1.5; color: var(--t-muted); }
+.doc-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 0.85rem; border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.doc-room { font-size: 0.8rem; color: var(--t-muted); }
+.doc-fee { color: var(--t-main); font-weight: 700; }
+.doc-exp { font-size: 0.76rem; color: var(--t-subtle); font-weight: 600; }
+.book-btn { padding: 0.48rem 0.9rem; font-size: 0.8rem; }

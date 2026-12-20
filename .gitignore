@@ -1,0 +1,44 @@
+## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+publish/
+
+## Environment & Secrets
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+ClinicFlow.Server/wwwroot/uploads/
+ClinicFlow.Server/App_Data/
+
+## Node / Angular
+node_modules/
+dist/
+.angular/
+tmp/
+out-tsc/
+coverage/
+
+## Flutter / Mobile
+clinicflow_mobile/.dart_tool/
+clinicflow_mobile/build/
+clinicflow_mobile/.flutter-plugins
+clinicflow_mobile/.flutter-plugins-dependencies
+clinicflow_mobile/android/.gradle/
+clinicflow_mobile/android/local.properties
+clinicflow_mobile/android/key.properties
+*.jks
+*.keystore
+clinicflow_mobile/**/*.apk
+clinicflow_mobile/**/*.aab
+
+## Logs & OS
+logs/
+*.log
+.DS_Store
+Thumbs.db

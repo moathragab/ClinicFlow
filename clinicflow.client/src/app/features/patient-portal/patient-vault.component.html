@@ -1,0 +1,203 @@
+<div class="page-stack">
+  <div class="grid-2 top-row">
+    <div class="bento panel-card">
+      <h2 class="section-title">{{ i18n.t('myAppointments') }}</h2>
+
+      @if (loading()) {
+        <div class="skeleton skel-box"></div>
+      } @else if (appointments().length === 0) {
+        <div class="muted-msg">{{ i18n.t('noAppointments') }}</div>
+      } @else {
+        <div class="stack-md">
+          @for (a of appointments(); track a.id) {
+            <div class="holo-pass visit-pass">
+              <div class="visit-row">
+                <div>
+                  <div class="visit-head">
+                    <span class="tabular-nums visit-code">{{ a.code }}</span>
+                    <span class="status-pill" [ngClass]="'status-' + a.status.toLowerCase()">{{ i18n.statusLabel(a.status) }}</span>
+                  </div>
+                  <div class="visit-doc">
+                    {{ i18n.isArabic() ? a.doctorNameAr : a.doctorName }} · {{ a.specialtyName }}
+                  </div>
+                  <div class="tabular-nums visit-time">
+                    {{ i18n.formatDate(a.startAtUtc, 'datetime') }} · {{ i18n.formatRoom(a.roomNumber) }}
+                  </div>
+                  @if (a.status === 'Pending' || a.status === 'Confirmed') {
+                    <button type="button" class="ghost-btn cancel-btn" (click)="cancel(a.id)">
+                      {{ i18n.t('cancelVisit') }}
+                    </button>
+                  }
+                </div>
+                <app-qr-matrix [value]="a.checkInToken" [size]="72"></app-qr-matrix>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="bento panel-card">
+      <div class="notif-head">
+        <h2 class="notif-title">{{ i18n.t('notifications') }}</h2>
+        <button type="button" class="ghost-btn mark-all-btn" (click)="markAllRead()">
+          {{ i18n.t('markAllRead') }}
+        </button>
+      </div>
+      @if (notifications().length === 0) {
+        <div class="muted-msg">
+          {{ i18n.isArabic() ? 'لا توجد إشعارات حالياً.' : 'No notifications yet.' }}
+        </div>
+      } @else {
+        <div class="stack-sm">
+          @for (n of notifications(); track n.id) {
+            <div (click)="markRead(n)" (keydown.enter)="markRead(n)" (keydown.space)="$event.preventDefault(); markRead(n)" tabindex="0" role="button" class="notif-item" [class.unread]="!n.isRead">
+              <div class="notif-item-title">{{ i18n.isArabic() ? n.titleAr : n.title }}</div>
+              <div class="notif-item-body">{{ i18n.isArabic() ? n.bodyAr : n.body }}</div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="bento vault-card">
+    <div class="vault-head">
+      <h2 class="grad-text vault-title">{{ i18n.t('medicalVault') }}</h2>
+    </div>
+
+    @if (records().length === 0) {
+      <div class="muted-msg">{{ i18n.t('noRecords') }}</div>
+    } @else {
+      <div class="grid-2">
+        @for (r of records(); track r.id) {
+          <div class="record-card" tabindex="0" role="button" (click)="openRecord(r)" (keydown.enter)="openRecord(r)" (keydown.space)="$event.preventDefault(); openRecord(r)">
+            <div class="record-top">
+              <span class="tabular-nums record-code">{{ r.appointmentCode }}</span>
+              <span class="record-doc">{{ r.doctorName }} · {{ r.specialtyName }}</span>
+            </div>
+
+            <div>
+              <div class="record-diag">{{ r.diagnosis }}</div>
+              @if (r.clinicalNotes) {
+                <p class="record-notes">{{ r.clinicalNotes }}</p>
+              }
+            </div>
+
+            <div class="vitals-row">
+              @if (r.bloodPressure) { <span class="status-pill status-checkedin">{{ i18n.t('bpLabel') }}: <span dir="ltr">{{ r.bloodPressure }}</span></span> }
+              @if (r.heartRateBpm) { <span class="status-pill status-confirmed">{{ i18n.t('hrLabel') }}: {{ r.heartRateBpm }} {{ i18n.t('bpmUnit') }}</span> }
+              @if (r.temperatureC) { <span class="status-pill status-pending">{{ i18n.t('tempLabel') }}: {{ r.temperatureC }} {{ i18n.t('tempUnit') }}</span> }
+            </div>
+
+            @if (r.prescriptions.length > 0) {
+              <div class="sub-block">
+                <div class="sub-label-warm">{{ i18n.t('prescriptions') }}</div>
+                @for (rx of r.prescriptions; track rx.id) {
+                  <div class="rx-line">
+                    • <strong>{{ rx.medicationName }}</strong> ({{ rx.dosage }}) — {{ rx.frequency }} · {{ rx.durationDays }} {{ i18n.t('daysUnit') }}
+                  </div>
+                }
+              </div>
+            }
+
+            @if (r.attachments.length > 0) {
+              <div class="sub-block">
+                <div class="sub-label-primary">{{ i18n.t('attachments') }}</div>
+                <div class="att-row">
+                  @for (att of r.attachments; track att.id) {
+                    <button type="button" class="ghost-btn att-link" (click)="openAttachment(att, $event)">
+                      @if (isImageAttachment(att)) {
+                        <img [src]="assetUrl(att.url)" [alt]="att.fileName" width="24" height="24" loading="lazy" decoding="async" class="att-thumb" />
+                      }
+                      <span>{{ att.fileName }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="record-foot">
+              <span class="tabular-nums record-date">{{ i18n.formatDate(r.createdAtUtc, 'short') }}</span>
+              <button type="button" class="ghost-btn review-btn" (click)="openRecord(r); $event.stopPropagation()">
+                {{ i18n.t('reviewRecord') }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+@if (activeRecord(); as rec) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true" (click)="closeRecord()">
+    <div class="bento modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <span class="tabular-nums record-code">{{ rec.appointmentCode }}</span>
+          <h3 class="modal-title">{{ rec.diagnosis }}</h3>
+          <div class="record-doc">{{ rec.doctorName }} · {{ rec.specialtyName }} · {{ i18n.formatDate(rec.createdAtUtc, 'datetime') }}</div>
+        </div>
+        <button type="button" class="ghost-btn close-btn" (click)="closeRecord()">{{ i18n.t('closeModal') }}</button>
+      </div>
+
+      @if (rec.clinicalNotes) {
+        <p class="modal-notes">{{ rec.clinicalNotes }}</p>
+      }
+
+      <div class="vitals-row">
+        @if (rec.bloodPressure) { <span class="status-pill status-checkedin">{{ i18n.t('bpLabel') }}: <span dir="ltr">{{ rec.bloodPressure }}</span></span> }
+        @if (rec.heartRateBpm) { <span class="status-pill status-confirmed">{{ i18n.t('hrLabel') }}: {{ rec.heartRateBpm }} {{ i18n.t('bpmUnit') }}</span> }
+        @if (rec.temperatureC) { <span class="status-pill status-pending">{{ i18n.t('tempLabel') }}: {{ rec.temperatureC }} {{ i18n.t('tempUnit') }}</span> }
+      </div>
+
+      @if (rec.prescriptions.length > 0) {
+        <div class="sub-block">
+          <div class="sub-label-warm">{{ i18n.t('prescriptions') }}</div>
+          @for (rx of rec.prescriptions; track rx.id) {
+            <div class="rx-line">
+              • <strong>{{ rx.medicationName }}</strong> ({{ rx.dosage }}) — {{ rx.frequency }} · {{ rx.durationDays }} {{ i18n.t('daysUnit') }}
+            </div>
+          }
+        </div>
+      }
+
+      @if (rec.attachments.length > 0) {
+        <div class="sub-block">
+          <div class="sub-label-primary">{{ i18n.t('attachments') }}</div>
+          <div class="modal-gallery">
+            @for (att of rec.attachments; track att.id) {
+              <div class="gallery-item">
+                @if (isImageAttachment(att)) {
+                  <img [src]="assetUrl(att.url)" [alt]="att.fileName" loading="lazy" decoding="async" class="gallery-img" tabindex="0" role="button" (click)="openAttachment(att)" (keydown.enter)="openAttachment(att)" />
+                }
+                <div class="gallery-foot">
+                  <span class="gallery-name">{{ att.fileName }}</span>
+                  <button type="button" class="ghost-btn review-btn" (click)="openAttachment(att)">
+                    {{ isImageAttachment(att) ? i18n.t('openImage') : i18n.t('openFullSize') }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (previewImage(); as img) {
+  <div class="modal-backdrop lightbox" role="dialog" aria-modal="true" (click)="closeImagePreview()">
+    <div class="bento lightbox-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div class="lightbox-title">{{ img.fileName }}</div>
+        <div class="lightbox-actions">
+          <a [href]="assetUrl(img.url)" target="_blank" rel="noopener noreferrer" class="ghost-btn review-btn link-btn">{{ i18n.t('openFullSize') }}</a>
+          <button type="button" class="glow-btn review-btn" (click)="closeImagePreview()">{{ i18n.t('closeModal') }}</button>
+        </div>
+      </div>
+      <img [src]="assetUrl(img.url)" [alt]="img.fileName" class="lightbox-img" />
+    </div>
+  </div>
+}

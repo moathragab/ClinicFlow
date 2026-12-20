@@ -1,0 +1,35 @@
+{
+    "name": "ClinicFlow",
+    "short_name": "ClinicFlow",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#061311",
+    "theme_color": "#061311",
+    "description": "Smart Medical Clinic Booking, QR Check-In & Digital Medical Vault.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

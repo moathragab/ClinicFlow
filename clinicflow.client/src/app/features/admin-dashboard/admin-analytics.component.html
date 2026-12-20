@@ -1,0 +1,120 @@
+<div class="page-stack">
+  <div class="top-bar">
+    <h1 class="grad-text page-title">{{ i18n.t('adminTitle') }}</h1>
+    <a routerLink="/admin/directory" class="glow-btn link-btn">{{ i18n.t('manageDirectory') }}</a>
+  </div>
+
+  @if (analytics(); as a) {
+    <div class="grid-4">
+      <div class="bento kpi-card">
+        <div class="kpi-label">{{ i18n.t('totalActiveBookings') }}</div>
+        <div class="tabular-nums kpi-val">{{ a.totalBookings }} / {{ a.activeBookings }}</div>
+      </div>
+      <div class="bento kpi-card">
+        <div class="kpi-label">{{ i18n.t('activeDoctors') }}</div>
+        <div class="tabular-nums kpi-val accent-1">{{ a.activeDoctors }}</div>
+      </div>
+      <div class="bento kpi-card">
+        <div class="kpi-label">{{ i18n.t('estRevenue') }}</div>
+        <div class="tabular-nums kpi-val accent-w">${{ a.estimatedRevenue }}</div>
+      </div>
+      <div class="bento kpi-card">
+        <div class="kpi-label">{{ i18n.t('outboxPending') }}</div>
+        <div class="tabular-nums kpi-val accent-2">{{ a.outboxPending }}</div>
+      </div>
+    </div>
+  }
+
+  <div class="grid-2 mid-row">
+    <div class="bento panel-card checkin-box">
+      <h2 class="panel-title">{{ i18n.t('checkInDesk') }}</h2>
+      <form class="checkin-form" (ngSubmit)="checkIn()">
+        <input
+          class="cf-input tabular-nums checkin-input"
+          type="text"
+          name="checkInCode"
+          [(ngModel)]="checkInCode"
+          placeholder="#CF-9151"
+        />
+        <button type="submit" class="glow-btn checkin-btn" [disabled]="checkingIn() || !checkInCode.trim()">
+          {{ checkingIn() ? i18n.t('loading') : i18n.t('checkInBtn') }}
+        </button>
+      </form>
+
+      @if (health(); as h) {
+        <div class="health-row">
+          <span class="status-pill" [ngClass]="h.status === 'Healthy' ? 'status-confirmed' : 'status-cancelled'">API: {{ h.status }}</span>
+          <span class="status-pill" [ngClass]="h.database === 'Healthy' ? 'status-checkedin' : 'status-cancelled'">PostgreSQL: {{ h.database }}</span>
+          <span class="status-pill" [ngClass]="h.redis === 'Healthy' ? 'status-checkedin' : 'status-cancelled'">Redis: {{ h.redis }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="bento panel-card">
+      <h2 class="panel-title demand-title">{{ i18n.t('demandBySpecialty') }}</h2>
+      @if (analytics()?.bySpecialty?.length) {
+        <div class="demand-list">
+          @for (item of analytics()!.bySpecialty; track item.specialty) {
+            <div>
+              <div class="demand-meta">
+                <span>{{ item.specialty }}</span>
+                <span class="tabular-nums demand-count">{{ item.count }}</span>
+              </div>
+              <div class="demand-track">
+                <div class="demand-bar" [style.width.%]="(item.count / maxSpecialtyCount()) * 100"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="muted-msg">{{ i18n.isArabic() ? 'لا توجد بيانات حجوزات بعد.' : 'No bookings data yet.' }}</div>
+      }
+    </div>
+  </div>
+
+  <div class="bento panel-card">
+    <div class="table-head">
+      <h2 class="panel-title">{{ i18n.t('allAppointments') }}</h2>
+      <input
+        class="cf-input search-box"
+        type="search"
+        [(ngModel)]="search"
+        (ngModelChange)="onSearchChange()"
+        [placeholder]="i18n.t('searchAppointments')"
+      />
+    </div>
+
+    <div class="table-scroll">
+      <table class="appt-table">
+        <thead>
+          <tr>
+            <th>{{ i18n.t('colCode') }}</th>
+            <th>{{ i18n.t('colPatient') }}</th>
+            <th>{{ i18n.t('colDoctor') }}</th>
+            <th>{{ i18n.t('colTime') }}</th>
+            <th>{{ i18n.t('colStatus') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (appointments().length === 0) {
+            <tr>
+              <td colspan="5" class="muted-msg" style="text-align: center; padding: 1.25rem;">
+                {{ i18n.isArabic() ? 'لا توجد مواعيد مطابقة.' : 'No matching appointments.' }}
+              </td>
+            </tr>
+          } @else {
+            @for (a of appointments(); track a.id) {
+              <tr>
+                <td class="tabular-nums code-cell">{{ a.code }}</td>
+                <td>{{ a.patientName }}</td>
+                <td>{{ i18n.isArabic() ? a.doctorNameAr : a.doctorName }}</td>
+                <td class="tabular-nums time-cell">{{ i18n.formatDate(a.startAtUtc, 'datetime') }}</td>
+                <td><span class="status-pill" [ngClass]="'status-' + a.status.toLowerCase()">{{ i18n.statusLabel(a.status) }}</span></td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

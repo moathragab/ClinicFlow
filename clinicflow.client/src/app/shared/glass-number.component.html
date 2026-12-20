@@ -1,0 +1,28 @@
+<div class="gn-wrap" [class.compact]="compact" [class.disabled]="disabled">
+  <input
+    class="gn-input tabular-nums"
+    type="number"
+    dir="ltr"
+    [step]="step"
+    [min]="min"
+    [max]="max"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [ngModel]="value"
+    (ngModelChange)="onModelChange($event)"
+    (blur)="onBlur()"
+    (keydown)="onKeyDown($event)"
+  />
+  <div class="gn-stepper">
+    <button type="button" class="gn-btn" tabindex="-1" [disabled]="disabled" (click)="adjust(1)" [attr.aria-label]="i18n.isArabic() ? 'زيادة' : 'Increase'">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M2.5 7.5 6 4l3.5 3.5" />
+      </svg>
+    </button>
+    <button type="button" class="gn-btn" tabindex="-1" [disabled]="disabled" (click)="adjust(-1)" [attr.aria-label]="i18n.isArabic() ? 'إنقاص' : 'Decrease'">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M2.5 4.5 6 8l3.5-3.5" />
+      </svg>
+    </button>
+  </div>
+</div>

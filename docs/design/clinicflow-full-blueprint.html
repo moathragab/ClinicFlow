@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClinicFlow — Complete Integrated System Blueprint (13 Rich Screens)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* ALL surface, accent, AND typography tokens registered as animatable colors */
+    @property --bg-1       { syntax: '<color>'; initial-value: #061311; inherits: true; }
+    @property --bg-2       { syntax: '<color>'; initial-value: #0D2621; inherits: true; }
+    @property --bg-3       { syntax: '<color>'; initial-value: #08181A; inherits: true; }
+    @property --c-1        { syntax: '<color>'; initial-value: #2DD4BF; inherits: true; }
+    @property --c-2        { syntax: '<color>'; initial-value: #34D399; inherits: true; }
+    @property --c-w        { syntax: '<color>'; initial-value: #FCD34D; inherits: true; }
+    @property --t-main     { syntax: '<color>'; initial-value: #EFF7F4; inherits: true; }
+    @property --t-muted    { syntax: '<color>'; initial-value: #9CC0B6; inherits: true; }
+    @property --t-subtle   { syntax: '<color>'; initial-value: #678B81; inherits: true; }
+    @property --glass-tint { syntax: '<color>'; initial-value: #091B17; inherits: true; }
+    @property --grad-pos   { syntax: '<percentage>'; initial-value: 0%; inherits: true; }
+
+    /* Unified 30s living cycle: backgrounds, accents, glass, AND text all harmonize together */
+    @keyframes livingPalette {
+      0%, 100% {
+        --bg-1:#061311; --bg-2:#0D2621; --bg-3:#08181A;
+        --c-1:#2DD4BF; --c-2:#34D399; --c-w:#FCD34D;
+        --t-main:#EFF7F4; --t-muted:#9CC0B6; --t-subtle:#678B81;
+        --glass-tint:#091B17;
+      }
+      33.3% {
+        --bg-1:#060F1E; --bg-2:#0C213D; --bg-3:#0A172B;
+        --c-1:#38BDF8; --c-2:#818CF8; --c-w:#FDBA74;
+        --t-main:#EFF5FC; --t-muted:#9CB6D4; --t-subtle:#6682A3;
+        --glass-tint:#091628;
+      }
+      66.6% {
+        --bg-1:#14100E; --bg-2:#241B16; --bg-3:#181312;
+        --c-1:#E6B88A; --c-2:#6EE7B7; --c-w:#F4A261;
+        --t-main:#FAF3EC; --t-muted:#CBB7A6; --t-subtle:#948070;
+        --glass-tint:#1F1814;
+      }
+    }
+    @keyframes glidePos { 0% { --grad-pos:0%; } 50% { --grad-pos:100%; } 100% { --grad-pos:0%; } }
+
+    * { box-sizing: border-box; }
+    html { animation: livingPalette 30s ease-in-out infinite, glidePos 18s ease-in-out infinite; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--t-main); overflow-x: hidden; padding-bottom: 104px;
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 48%, var(--bg-3) 100%);
+      background-size: 200% 200%; background-position: var(--grad-pos) 50%;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    /* Dynamic text helper classes */
+    .tx-main   { color: var(--t-main); }
+    .tx-muted  { color: var(--t-muted); }
+    .tx-subtle { color: var(--t-subtle); }
+    .tx-c1     { color: var(--c-1); }
+    .tx-c2     { color: var(--c-2); }
+    .tx-cw     { color: var(--c-w); }
+
+    .aurora-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .orb { position: absolute; border-radius: 9999px; filter: blur(95px); mix-blend-mode: screen; opacity: 0.28; }
+    .orb-1 { width: 560px; height: 560px; top: -170px; left: -120px; background: linear-gradient(135deg, var(--c-1), transparent 72%); animation: driftA 20s ease-in-out infinite alternate; }
+    .orb-2 { width: 600px; height: 600px; top: 8%; right: -160px; background: linear-gradient(225deg, var(--c-2), transparent 72%); animation: driftB 24s ease-in-out infinite alternate; }
+    .orb-3 { width: 500px; height: 500px; bottom: -160px; left: 26%; background: linear-gradient(45deg, var(--c-w), transparent 72%); animation: driftC 22s ease-in-out infinite alternate; }
+    @keyframes driftA { from { transform: translate(0,0) scale(1); } to { transform: translate(80px,50px) scale(1.12); } }
+    @keyframes driftB { from { transform: translate(0,0) scale(1.04); } to { transform: translate(-85px,60px) scale(0.92); } }
+    @keyframes driftC { from { transform: translate(0,0) scale(0.96); } to { transform: translate(60px,-50px) scale(1.1); } }
+
+    .grain {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .bokeh { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .bokeh span {
+      position: absolute; border-radius: 9999px;
+      background: linear-gradient(135deg, var(--c-1), var(--c-w));
+      opacity: 0; animation: floatUp linear infinite;
+    }
+    @keyframes floatUp { 0%{transform:translateY(105vh) scale(.65);opacity:0} 20%{opacity:.13} 80%{opacity:.09} 100%{transform:translateY(-10vh) scale(1.18);opacity:0} }
+
+    /* Dynamically tinted smoked glass */
+    .bento {
+      position: relative;
+      background: color-mix(in srgb, var(--glass-tint) 68%, transparent);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid color-mix(in srgb, var(--c-1) 20%, rgba(255,255,255,0.07));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 18px 44px -20px rgba(0,0,0,0.72);
+      border-radius: 24px; overflow: hidden;
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .bento::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(380px circle at var(--mx,50%) var(--my,50%),
+        color-mix(in srgb, var(--c-1) 15%, transparent),
+        color-mix(in srgb, var(--c-2) 8%, transparent) 42%, transparent 72%);
+      opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+    }
+    .bento:hover::before { opacity: 1; }
+    .bento:hover { border-color: color-mix(in srgb, var(--c-1) 42%, rgba(255,255,255,0.14)); }
+
+    .hero-bento {
+      border: 1px solid transparent;
+      background:
+        linear-gradient(155deg, color-mix(in srgb, var(--glass-tint) 82%, transparent), color-mix(in srgb, var(--bg-1) 86%, transparent)) padding-box,
+        linear-gradient(135deg, var(--c-1), rgba(255,255,255,0.10) 40%, var(--c-2) 72%, var(--c-w)) border-box;
+    }
+
+    .tile {
+      background: color-mix(in srgb, var(--t-main) 3.5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--t-main) 9%, transparent);
+      border-radius: 16px;
+      transition: all 0.2s ease;
+    }
+    .tile:hover { border-color: color-mix(in srgb, var(--c-1) 36%, transparent); }
+    .tile.selected {
+      background: color-mix(in srgb, var(--c-1) 14%, transparent);
+      border-color: color-mix(in srgb, var(--c-1) 55%, transparent);
+    }
+
+    .grad-text {
+      background: linear-gradient(115deg, var(--t-main) 0%, var(--c-1) 38%, var(--c-2) 70%, var(--c-w) 100%);
+      background-size: 200% 200%; background-position: var(--grad-pos) 50%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .glow-btn {
+      position: relative; overflow: hidden;
+      background: linear-gradient(120deg, var(--c-1) 0%, var(--c-2) 55%, var(--c-w) 100%);
+      background-size: 200% 200%; background-position: var(--grad-pos) 50%;
+      color: #051113; font-weight: 800; border-radius: 14px;
+      box-shadow: 0 10px 26px -10px var(--c-1); transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .glow-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 32px -6px var(--c-1); }
+
+    .chip {
+      background: color-mix(in srgb, var(--t-main) 4%, transparent);
+      border: 1px solid color-mix(in srgb, var(--t-main) 11%, transparent);
+      color: var(--t-muted); transition: all 0.2s ease; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--c-1); color: var(--t-main); }
+    .chip.active {
+      background: color-mix(in srgb, var(--c-1) 16%, transparent);
+      border-color: var(--c-1); color: var(--t-main); font-weight: 600;
+    }
+    .chip.disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+
+    .input-box {
+      background: color-mix(in srgb, var(--bg-1) 65%, transparent);
+      border: 1px solid color-mix(in srgb, var(--t-main) 12%, transparent);
+      color: var(--t-main); border-radius: 13px; padding: 9px 13px; font-size: 13px; width: 100%; outline: none;
+    }
+    .input-box::placeholder { color: var(--t-subtle); }
+    .input-box:focus { border-color: var(--c-1); }
+
+    .ecg-path { stroke-dasharray: 420; stroke-dashoffset: 420; animation: drawEcg 4s cubic-bezier(0.4,0,0.2,1) infinite; }
+    @keyframes drawEcg { 0%{stroke-dashoffset:420;opacity:.2} 45%{stroke-dashoffset:0;opacity:1} 85%{stroke-dashoffset:0;opacity:.88} 100%{stroke-dashoffset:-420;opacity:0} }
+
+    .holo-pass {
+      position: relative;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--c-1) 18%, transparent), color-mix(in srgb, var(--bg-1) 92%, transparent) 50%, color-mix(in srgb, var(--c-w) 18%, transparent));
+      border: 1px solid color-mix(in srgb, var(--c-1) 42%, rgba(255,255,255,0.16));
+      overflow: hidden;
+    }
+
+    .section-panel { display: none; }
+    .section-panel.active { display: block; animation: fadeIn 0.3s ease forwards; }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: grid; animation: fadeIn 0.28s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .dock {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40;
+      background: color-mix(in srgb, var(--bg-1) 86%, transparent);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      border: 1px solid color-mix(in srgb, var(--c-1) 36%, rgba(255,255,255,0.12));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 22px 54px -12px rgba(0,0,0,0.86);
+      border-radius: 9999px; padding: 6px; display: flex; gap: 4px; max-width: calc(100vw - 24px); overflow-x: auto;
+    }
+    .dock-btn { padding: 8px 16px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: var(--t-muted); white-space: nowrap; transition: all 0.2s ease; cursor: pointer; }
+    .dock-btn:hover { color: var(--t-main); }
+    .dock-btn.active { background: linear-gradient(120deg, var(--c-1), var(--c-2)); color: #051113; font-weight: 800; }
+
+    .phone-frame {
+      width: 286px; border-radius: 40px; padding: 10px;
+      border: 1px solid color-mix(in srgb, var(--c-1) 38%, rgba(255,255,255,0.14));
+      background: color-mix(in srgb, var(--bg-1) 92%, transparent);
+      box-shadow: 0 24px 54px -20px rgba(0,0,0,0.85);
+    }
+    .phone-screen {
+      border-radius: 30px; padding: 14px; min-height: 550px;
+      background: linear-gradient(165deg, var(--bg-2), var(--bg-1));
+      border: 1px solid color-mix(in srgb, var(--t-main) 8%, transparent);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+
+    .toast {
+      position: fixed; top: 20px; right: 20px; z-index: 50;
+      background: color-mix(in srgb, var(--bg-1) 95%, transparent); backdrop-filter: blur(20px);
+      border: 1px solid color-mix(in srgb, var(--c-1) 45%, rgba(255,255,255,0.15));
+      transform: translateY(-14px); opacity: 0; pointer-events: none; transition: all 0.25s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .ring-prog { transition: stroke-dashoffset 0.75s cubic-bezier(0.22,1,0.36,1); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: start; padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--t-main) 7%, transparent); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--t-subtle); font-weight: 700; }
+  </style>
+</head>
+<body class="antialiased p-3 sm:p-6">
+  <div class="aurora-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+  <div class="grain"></div>
+  <div class="bokeh" id="bokehLayer"></div>
+
+  <div id="toast" class="toast rounded-2xl px-4 py-2.5 text-xs font-semibold flex items-center gap-2 tx-main">
+    <span class="w-2 h-2 rounded-full" style="background: var(--c-1);"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <div class="max-w-7xl mx-auto relative z-10 space-y-5">
+    <!-- Clean Header (Logo + Language Toggle Only — Zero Mood Buttons!) -->
+    <header class="bento px-4 py-3 flex items-center justify-between gap-3" style="border-radius: 22px;">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shadow-lg"
+          style="background: linear-gradient(135deg, var(--c-1), var(--c-2), var(--c-w)); color: #051113;">CF</div>
+        <div>
+          <span class="font-bold text-base tracking-tight block leading-tight tx-main">ClinicFlow</span>
+          <span class="text-xs tx-muted" data-i18n="headerSub">Integrated Medical System · Interactive UI Blueprint (13 Screens)</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="activeRoleBadge" class="hidden sm:inline-flex chip px-3 py-1.5 rounded-xl text-xs">Patient · Omar Khaled</span>
+        <button id="langBtn" type="button" class="chip px-3.5 py-1.5 rounded-xl text-xs font-semibold">العربية</button>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         SECTION 1: WEB — PATIENT PORTAL & AUTH (4 FULL SCREENS)
+         ============================================================ -->
+    <section id="sec-web-patient" class="section-panel active space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider tx-c1" data-i18n="sec1Title">Web · Patient Portal &amp; Auth (4 Screens)</h2>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="sub-tab chip active px-3 py-1.5 rounded-full text-xs" data-group="wp" data-target="wp-1" data-i18n="tWp1">01 · Home &amp; Booking</button>
+          <button type="button" class="sub-tab chip px-3 py-1.5 rounded-full text-xs" data-group="wp" data-target="wp-2" data-i18n="tWp2">02 · Directory &amp; Profile</button>
+          <button type="button" class="sub-tab chip px-3 py-1.5 rounded-full text-xs" data-group="wp" data-target="wp-3" data-i18n="tWp3">03 · Visits, Alerts &amp; Vault</button>
+          <button type="button" class="sub-tab chip px-3 py-1.5 rounded-full text-xs" data-group="wp" data-target="wp-4" data-i18n="tWp4">04 · Sign In &amp; Register</button>
+        </div>
+      </div>
+
+      <!-- 01 · HOME & BOOKING -->
+      <div id="wp-1" class="sub-panel active grid-cols-1 lg:grid-cols-12 gap-5" data-group="wp">
+        <div class="lg:col-span-8 bento hero-bento p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tx-c1" style="background: color-mix(in srgb, var(--c-1) 14%, transparent);">Route: / · Public &amp; Patient Portal</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold grad-text leading-tight" data-i18n="heroTitle">Healthcare that feels like calm, not a spreadsheet.</h1>
+            <p class="text-sm max-w-xl tx-muted leading-relaxed" data-i18n="heroDesc">Browse verified specialists, reserve concurrency-protected 30-minute slots, check in with an instant QR pass, and manage your encrypted medical vault.</p>
+          </div>
+          <div class="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4" style="background: color-mix(in srgb, var(--bg-1) 60%, transparent); border: 1px solid color-mix(in srgb, var(--t-main) 8%, transparent);">
+            <svg viewBox="0 0 360 44" class="flex-1 min-w-[200px] h-10 overflow-visible" fill="none">
+              <defs><linearGradient id="ecg1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--c-1)"/><stop offset="50%" stop-color="var(--c-2)"/><stop offset="100%" stop-color="var(--c-w)"/></linearGradient></defs>
+              <path d="M0 24 L92 24 L106 24 L116 10 L128 38 L140 4 L152 34 L162 20 L172 24 L250 24 L262 15 L274 32 L284 24 L360 24" stroke="color-mix(in srgb, var(--t-main) 9%, transparent)" stroke-width="2"/>
+              <path class="ecg-path" d="M0 24 L92 24 L106 24 L116 10 L128 38 L140 4 L152 34 L162 20 L172 24 L250 24 L262 15 L274 32 L284 24 L360 24" stroke="url(#ecg1)" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div class="flex items-center gap-4 text-xs shrink-0">
+              <div><div class="tx-subtle">API + Redis</div><div class="font-bold text-sm tx-c1 tabular-nums">99.9% Live</div></div>
+              <div class="h-7 w-px" style="background:color-mix(in srgb, var(--t-main) 10%, transparent);"></div>
+              <div><div class="tx-subtle">Avg. Check-in</div><div class="font-bold text-sm tx-cw tabular-nums">18 sec</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SVG Capacity Ring -->
+        <div class="lg:col-span-4 bento p-6 flex flex-col items-center justify-between text-center gap-3">
+          <div class="flex items-center justify-between w-full text-xs">
+            <span class="font-semibold tx-muted" data-i18n="capTitle">Today's Capacity</span>
+            <span class="px-2 py-0.5 rounded-full font-semibold tx-c1" style="background: color-mix(in srgb, var(--c-1) 14%, transparent);">Live</span>
+          </div>
+          <div class="relative w-32 h-32 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+              <defs><linearGradient id="ringG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="var(--c-1)"/><stop offset="55%" stop-color="var(--c-2)"/><stop offset="100%" stop-color="var(--c-w)"/></linearGradient></defs>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="color-mix(in srgb, var(--t-main) 8%, transparent)" stroke-width="10"/>
+              <circle id="capRing" class="ring-prog" cx="60" cy="60" r="50" fill="none" stroke="url(#ringG)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="88"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="capPct" class="text-2xl font-extrabold tabular-nums tx-main">72%</span>
+              <span class="text-xs tx-muted">Booked</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 w-full text-xs">
+            <div class="tile p-2"><div class="tx-subtle">Visits</div><div id="visitCount" class="font-bold text-sm tabular-nums tx-main">18 / 25</div></div>
+            <div class="tile p-2"><div class="tx-subtle">Doctors On</div><div class="font-bold text-sm tabular-nums tx-cw">6 / 8</div></div>
+          </div>
+        </div>
+
+        <!-- Interactive Specialists List -->
+        <div class="lg:col-span-7 bento p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold tx-main" data-i18n="specs">Featured Specialists</h3>
+            <div class="flex flex-wrap gap-1.5" id="homeSpecFilters">
+              <button type="button" class="chip active px-3 py-1 rounded-full text-xs" data-hspec="all">All</button>
+              <button type="button" class="chip px-3 py-1 rounded-full text-xs" data-hspec="Cardiology">Cardiology</button>
+              <button type="button" class="chip px-3 py-1 rounded-full text-xs" data-hspec="Neurology">Neurology</button>
+              <button type="button" class="chip px-3 py-1 rounded-full text-xs" data-hspec="Dermatology">Dermatology</button>
+              <button type="button" class="chip px-3 py-1 rounded-full text-xs" data-hspec="Pediatrics">Pediatrics</button>
+            </div>
+          </div>
+          <div id="homeDoctorList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Instant Slot Booking -->
+        <div class="lg:col-span-5 bento p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3.5">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider tx-c1">Slot Engine · Concurrency Protected</span>
+              <h3 id="bookDocName" class="text-lg font-bold tx-main mt-0.5">Dr. Layla Mansour</h3>
+              <p id="bookDocMeta" class="text-xs tx-muted">Cardiology · Room 204 · $45 / 30 min</p>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-xs" id="dateStrip">
+              <button type="button" class="chip active rounded-xl py-2" data-date="Today">Today</button>
+              <button type="button" class="chip rounded-xl py-2" data-date="Tomorrow">Tomorrow</button>
+              <button type="button" class="chip rounded-xl py-2" data-date="Sun 20">Sun 20</button>
+              <button type="button" class="chip rounded-xl py-2" data-date="Mon 21">Mon 21</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs" id="slotGrid">
+              <button type="button" class="chip active rounded-xl py-2 tabular-nums" data-slot="09:30 AM">09:30 AM</button>
+              <button type="button" class="chip disabled rounded-xl py-2 tabular-nums" disabled title="Already booked">10:00 AM</button>
+              <button type="button" class="chip rounded-xl py-2 tabular-nums" data-slot="11:00 AM">11:00 AM</button>
+              <button type="button" class="chip rounded-xl py-2 tabular-nums" data-slot="01:00 PM">01:00 PM</button>
+              <button type="button" class="chip rounded-xl py-2 tabular-nums" data-slot="02:30 PM">02:30 PM</button>
+              <button type="button" class="chip rounded-xl py-2 tabular-nums" data-slot="04:00 PM">04:00 PM</button>
+            </div>
+            <input id="visitReason" class="input-box" placeholder="Reason for visit (optional, e.g. Routine checkup)" />
+            <button id="confirmBookBtn" type="button" class="glow-btn w-full py-2.5 text-xs">Reserve &amp; Generate QR Pass</button>
+          </div>
+          <div id="qrPassBox" class="holo-pass rounded-2xl p-3.5 hidden">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl p-1 shrink-0" style="background:rgba(4,10,13,0.9); border:1px solid color-mix(in srgb,var(--t-main) 20%,transparent);" id="homeQrSvg"></div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold tx-cw">#CF-8092 · <span class="tx-c1">Confirmed</span></div>
+                <div id="qrPassMeta" class="text-xs font-semibold tx-main truncate mt-0.5"></div>
+                <div class="text-xs tx-muted truncate">Outbox email + reminder scheduled via Hangfire</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 · DIRECTORY & DOCTOR PROFILE -->
+      <div id="wp-2" class="sub-panel grid-cols-1 lg:grid-cols-12 gap-5" data-group="wp">
+        <div class="lg:col-span-12 bento p-5 flex flex-wrap items-center justify-between gap-3">
+          <div><span class="text-xs font-semibold tx-c1">Route: /doctors · Redis Cached Directory</span><h3 class="text-base font-bold tx-main">Full Specialists Directory (6 Doctors)</h3></div>
+          <div class="flex flex-wrap gap-2 flex-1 max-w-xl">
+            <input id="dirSearch" class="input-box flex-1 min-w-[200px]" placeholder="Search by doctor name, specialty, or hospital..." />
+            <button id="dirAvailBtn" type="button" class="chip px-3.5 py-2 rounded-xl text-xs">Available Today</button>
+          </div>
+        </div>
+        <div id="dirGrid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div id="dirProfile" class="lg:col-span-4 bento hero-bento p-5 space-y-4"></div>
+      </div>
+
+      <!-- 03 · APPOINTMENTS, NOTIFICATIONS & MEDICAL VAULT -->
+      <div id="wp-3" class="sub-panel grid-cols-1 lg:grid-cols-12 gap-5" data-group="wp">
+        <div class="lg:col-span-6 bento p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div><span class="text-xs font-semibold tx-c1">Route: /appointments</span><h3 class="text-base font-bold tx-main">My Appointments</h3></div>
+            <div class="flex gap-1 text-xs">
+              <button type="button" class="chip active px-2.5 py-1 rounded-full" onclick="renderPatientVisits('upcoming', this)">Upcoming</button>
+              <button type="button" class="chip px-2.5 py-1 rounded-full" onclick="renderPatientVisits('past', this)">Past</button>
+            </div>
+          </div>
+          <div id="patientVisitsList" class="space-y-3"></div>
+          <div class="pt-2 border-t" style="border-color:color-mix(in srgb,var(--t-main) 8%,transparent);">
+            <div class="text-xs font-bold tx-c1 mb-2">Notifications (Hangfire Outbox)</div>
+            <div class="space-y-2 text-xs">
+              <div class="tile p-3 flex justify-between"><span>Reminder: Dr. Layla Mansour today at 09:30 AM</span><span class="tx-subtle">2h ago</span></div>
+              <div class="tile p-3 flex justify-between"><span>New Lab PDF uploaded: ECG &amp; Cardiac Panel</span><span class="tx-subtle">4d ago</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-6 bento p-5 space-y-4">
+          <div><span class="text-xs font-semibold tx-cw">Route: /vault · IDOR Patient-Only Guard</span><h3 class="text-base font-bold tx-main">Medical Vault &amp; Digital Prescriptions</h3></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="tile p-3.5 space-y-1.5">
+              <div class="flex justify-between"><span class="tx-c1 font-semibold">PDF · 1.4 MB</span><span class="tx-subtle">Dec 14</span></div>
+              <div class="font-bold tx-main">ECG &amp; Cardiac Panel</div>
+              <div class="tx-muted">Dr. Layla Mansour · Normal sinus rhythm.</div>
+              <button type="button" class="chip px-2.5 py-1 rounded-lg mt-1" onclick="notify('Opening encrypted Cloudinary PDF...')">Preview PDF</button>
+            </div>
+            <div class="tile p-3.5 space-y-1.5">
+              <div class="flex justify-between"><span class="tx-c2 font-semibold">PNG · 2.1 MB</span><span class="tx-subtle">Nov 28</span></div>
+              <div class="font-bold tx-main">Brain MRI Scan</div>
+              <div class="tx-muted">Dr. Nadia Al-Harbi · Clear findings.</div>
+              <button type="button" class="chip px-2.5 py-1 rounded-lg mt-1" onclick="notify('Opening encrypted Cloudinary image...')">Preview Image</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto tile p-2">
+            <table>
+              <thead><tr><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Duration</th></tr></thead>
+              <tbody class="text-xs tx-main">
+                <tr><td class="font-semibold">Vitamin D3</td><td>2000 IU</td><td class="tx-muted">Once daily</td><td class="tx-cw">30 days</td></tr>
+                <tr><td class="font-semibold">Magnesium Glycinate</td><td>400 mg</td><td class="tx-muted">Before sleep</td><td class="tx-cw">60 days</td></tr>
+                <tr><td class="font-semibold">Omega-3 EPA/DHA</td><td>1000 mg</td><td class="tx-muted">With lunch</td><td class="tx-cw">30 days</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 · SIGN IN & REGISTER -->
+      <div id="wp-4" class="sub-panel grid-cols-1 lg:grid-cols-12 gap-5" data-group="wp">
+        <div class="lg:col-span-6 lg:col-start-4 bento hero-bento p-6 space-y-4">
+          <div class="text-center space-y-1">
+            <span class="text-xs font-semibold tx-c1">Route: /auth · HttpOnly Cookies (Web) / Bearer JWT (Mobile)</span>
+            <h3 id="authTitle" class="text-2xl font-extrabold grad-text">Sign In to ClinicFlow</h3>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl" style="background:color-mix(in srgb,var(--bg-1) 60%,transparent);">
+            <button type="button" id="tabLogin" class="chip active py-2 rounded-xl text-xs" onclick="setAuthMode('login')">Sign In</button>
+            <button type="button" id="tabReg" class="chip py-2 rounded-xl text-xs" onclick="setAuthMode('register')">Create Account</button>
+          </div>
+          <div class="space-y-3">
+            <input id="authName" class="input-box hidden" placeholder="Full Name" />
+            <input class="input-box" placeholder="Email Address" value="patient@clinicflow.dev" />
+            <input class="input-box" type="password" placeholder="Password" value="••••••••••" />
+            <button type="button" class="glow-btn w-full py-2.5 text-xs" onclick="notify('Authenticated via HttpOnly Cookie + Refresh Rotation')">Continue</button>
+            <button type="button" class="chip w-full py-2.5 rounded-xl text-xs font-semibold" onclick="notify('Redirecting to Google OAuth 2.0...')">Continue with Google</button>
+          </div>
+          <div class="pt-3 border-t text-center space-y-2" style="border-color:color-mix(in srgb,var(--t-main) 10%,transparent);">
+            <div class="text-xs tx-subtle">Instant Demo Switch (isDevMode() only):</div>
+            <div class="flex flex-wrap justify-center gap-2 text-xs">
+              <button type="button" class="chip px-3 py-1 rounded-full" onclick="switchRole('Patient · Omar Khaled','sec-web-patient')">Patient</button>
+              <button type="button" class="chip px-3 py-1 rounded-full" onclick="switchRole('Doctor · Dr. Layla','sec-doctor')">Doctor</button>
+              <button type="button" class="chip px-3 py-1 rounded-full" onclick="switchRole('Admin · Clinic Director','sec-admin')">Admin</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: WEB — DOCTOR CONSOLE (2 FULL SCREENS)
+         ============================================================ -->
+    <section id="sec-doctor" class="section-panel space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider tx-c2">Web · Doctor Console (Guard: DoctorRole)</h2>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="sub-tab chip active px-3 py-1.5 rounded-full text-xs" data-group="dc" data-target="dc-1">05 · Workspace &amp; Live Queue</button>
+          <button type="button" class="sub-tab chip px-3 py-1.5 rounded-full text-xs" data-group="dc" data-target="dc-2">06 · Weekly Schedule Manager</button>
+        </div>
+      </div>
+
+      <!-- 05 · DOCTOR WORKSPACE -->
+      <div id="dc-1" class="sub-panel active grid-cols-1 lg:grid-cols-12 gap-5" data-group="dc">
+        <div class="lg:col-span-3 bento p-4"><div class="text-xs tx-muted">Today's Visits</div><div class="text-2xl font-extrabold grad-text mt-1 tabular-nums">14</div></div>
+        <div class="lg:col-span-3 bento p-4"><div class="text-xs tx-muted">Waiting in Lobby</div><div class="text-2xl font-extrabold tx-cw mt-1 tabular-nums">3</div></div>
+        <div class="lg:col-span-3 bento p-4"><div class="text-xs tx-muted">Completed</div><div id="docDoneCount" class="text-2xl font-extrabold tx-c1 mt-1 tabular-nums">8</div></div>
+        <div class="lg:col-span-3 bento p-4"><div class="text-xs tx-muted">Avg Consultation</div><div class="text-2xl font-extrabold tx-c2 mt-1 tabular-nums">24 min</div></div>
+
+        <div class="lg:col-span-5 bento p-5 space-y-3">
+          <div class="flex justify-between items-center"><h3 class="text-sm font-bold tx-main">Live Patient Queue</h3><span class="text-xs tx-subtle">Click badge to advance</span></div>
+          <div id="docQueueList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="lg:col-span-7 bento hero-bento p-5 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div><span class="text-xs tx-cw font-semibold">Active Consultation · Route: /doctor</span><h3 id="activePatTitle" class="text-base font-bold tx-main">Omar Khaled · #CF-8092</h3></div>
+            <button type="button" class="glow-btn px-4 py-2 text-xs" onclick="completeConsult()">Complete &amp; Save Record</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <div class="tile p-2.5"><span class="tx-subtle">Blood Pressure</span><div class="font-bold tx-main mt-0.5 tabular-nums">122 / 78 mmHg</div></div>
+            <div class="tile p-2.5"><span class="tx-subtle">Heart Rate</span><div class="font-bold tx-c1 mt-0.5 tabular-nums">72 bpm</div></div>
+            <div class="tile p-2.5"><span class="tx-subtle">Temperature</span><div class="font-bold tx-cw mt-0.5 tabular-nums">36.8 °C</div></div>
+          </div>
+          <textarea class="input-box" rows="2" placeholder="Clinical diagnosis &amp; examination notes...">Normal sinus rhythm. Mild fatigue; recommended Vitamin D3 supplementation and follow-up in 4 weeks.</textarea>
+          <div class="space-y-2">
+            <div class="flex gap-2">
+              <input id="rxInput" class="input-box" placeholder="Add medication (e.g. Lisinopril 10mg · 1x daily · 30d)" />
+              <button type="button" class="chip active px-4 rounded-xl text-xs shrink-0" onclick="addRxRow()">+ Add Rx</button>
+            </div>
+            <div id="rxList" class="space-y-1.5 text-xs">
+              <div class="tile px-3 py-2 flex justify-between"><span>Vitamin D3 2000 IU · Once daily · 30 days</span><span class="tx-c1">Verified</span></div>
+            </div>
+          </div>
+          <button type="button" class="w-full rounded-2xl p-4 text-center border border-dashed text-xs tx-muted cursor-pointer hover:border-teal-400 transition" style="border-color:color-mix(in srgb,var(--c-1) 45%,transparent);" onclick="notify('File selected → Uploading securely to Cloudinary...')">
+            + Attach Lab Report / X-Ray (PDF, PNG, JPG) → <strong>Cloudinary</strong>
+          </button>
+        </div>
+      </div>
+
+      <!-- 06 · WEEKLY SCHEDULE MANAGER -->
+      <div id="dc-2" class="sub-panel grid-cols-1 lg:grid-cols-12 gap-5" data-group="dc">
+        <div class="lg:col-span-12 bento p-6 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div><span class="text-xs font-semibold tx-c1">Route: /doctor/schedule</span><h3 class="text-base font-bold tx-main">Weekly Availability &amp; Slot Engine Rules</h3></div>
+            <div class="flex items-center gap-2">
+              <select class="input-box text-xs" style="width:auto;"><option>30 min slots</option><option>15 min slots</option><option>45 min slots</option></select>
+              <button type="button" class="glow-btn px-4 py-2 text-xs" onclick="notify('Schedule saved · Redis slot cache invalidated')">Save Schedule</button>
+            </div>
+          </div>
+          <div id="scheduleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: WEB — ADMIN DASHBOARD (2 FULL SCREENS)
+         ============================================================ -->
+    <section id="sec-admin" class="section-panel space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider tx-cw">Web · Admin Dashboard (Guard: AdminOnly)</h2>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="sub-tab chip active px-3 py-1.5 rounded-full text-xs" data-group="ad" data-target="ad-1">07 · Analytics, Health &amp; Check-In</button>
+          <button type="button" class="sub-tab chip px-3 py-1.5 rounded-full text-xs" data-group="ad" data-target="ad-2">08 · Manage Doctors &amp; Specialties</button>
+        </div>
+      </div>
+
+      <!-- 07 · ADMIN ANALYTICS -->
+      <div id="ad-1" class="sub-panel active grid-cols-1 lg:grid-cols-12 gap-5" data-group="ad">
+        <div class="lg:col-span-3 bento p-4"><div class="text-xs tx-muted">Total Bookings (30d)</div><div class="text-2xl font-extrabold grad-text mt-1 tabular-nums">342</div><div class="text-xs tx-c1 mt-0.5">+14.2% vs last month</div></div>
+        <div class="lg:col-span-3 bento p-4"><div class="text-xs tx-muted">Active Specialists</div><div id="adminDocCount" class="text-2xl font-extrabold tx-c1 mt-1 tabular-nums">6</div><div class="text-xs tx-subtle mt-0.5">4 Specialties</div></div>
+        <div class="lg:col-span-3 bento p-4"><div class="text-xs tx-muted">Est. Revenue (30d)</div><div class="text-2xl font-extrabold tx-cw mt-1 tabular-nums">$16,840</div><div class="text-xs tx-c2 mt-0.5">Avg $49.20 / visit</div></div>
+        <div class="lg:col-span-3 bento p-4"><div class="text-xs tx-muted">System Health</div><div class="text-sm font-bold tx-c1 mt-2">All Services Healthy</div><div class="text-xs tx-subtle mt-0.5">Redis Hit Rate: 94%</div></div>
+
+        <!-- Weekly Chart -->
+        <div class="lg:col-span-7 bento p-5 flex flex-col justify-between gap-4">
+          <div class="flex justify-between items-center"><h3 class="text-sm font-bold tx-main">Weekly Bookings Trend</h3><span class="text-xs tx-c1">Peak: Thursday (58)</span></div>
+          <div class="h-44 flex items-end justify-between gap-3 pt-4">
+            <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"><div class="w-full rounded-t-xl" style="height:52%;background:color-mix(in srgb,var(--c-1) 24%,transparent);"></div><span class="text-xs tx-subtle">Sun</span></div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"><div class="w-full rounded-t-xl" style="height:68%;background:color-mix(in srgb,var(--c-1) 28%,transparent);"></div><span class="text-xs tx-subtle">Mon</span></div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"><div class="w-full rounded-t-xl" style="height:76%;background:color-mix(in srgb,var(--c-2) 28%,transparent);"></div><span class="text-xs tx-subtle">Tue</span></div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"><div class="w-full rounded-t-xl" style="height:64%;background:color-mix(in srgb,var(--c-1) 24%,transparent);"></div><span class="text-xs tx-subtle">Wed</span></div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"><div class="w-full rounded-t-xl" style="height:94%;background:linear-gradient(180deg,var(--c-1),var(--c-2),var(--c-w));"></div><span class="text-xs font-bold tx-c1">Thu</span></div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"><div class="w-full rounded-t-xl" style="height:40%;background:color-mix(in srgb,var(--c-w) 24%,transparent);"></div><span class="text-xs tx-subtle">Fri</span></div>
+          </div>
+        </div>
+
+        <!-- Specialty Demand + Infra -->
+        <div class="lg:col-span-5 bento p-5 space-y-4">
+          <h3 class="text-sm font-bold tx-main">Specialty Demand &amp; Infra</h3>
+          <div class="space-y-2.5 text-xs">
+            <div><div class="flex justify-between mb-1"><span>Cardiology</span><span class="tx-c1">38%</span></div><div class="h-2 rounded-full" style="background:color-mix(in srgb,var(--t-main) 8%,transparent);"><div class="h-2 rounded-full" style="width:38%;background:var(--c-1);"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>Dermatology</span><span class="tx-c2">27%</span></div><div class="h-2 rounded-full" style="background:color-mix(in srgb,var(--t-main) 8%,transparent);"><div class="h-2 rounded-full" style="width:27%;background:var(--c-2);"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>Neurology</span><span class="tx-cw">21%</span></div><div class="h-2 rounded-full" style="background:color-mix(in srgb,var(--t-main) 8%,transparent);"><div class="h-2 rounded-full" style="width:21%;background:var(--c-w);"></div></div></div>
+            <div><div class="flex justify-between mb-1"><span>Pediatrics</span><span class="tx-muted">14%</span></div><div class="h-2 rounded-full" style="background:color-mix(in srgb,var(--t-main) 8%,transparent);"><div class="h-2 rounded-full" style="width:14%;background:var(--t-muted);"></div></div></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+            <div class="tile p-2.5 flex justify-between"><span>PostgreSQL</span><span class="tx-c1 font-bold">OK</span></div>
+            <div class="tile p-2.5 flex justify-between"><span>Redis</span><span class="tx-c1 font-bold">OK</span></div>
+            <div class="tile p-2.5 flex justify-between"><span>Hangfire</span><span class="tx-c2 font-bold">4/4</span></div>
+            <div class="tile p-2.5 flex justify-between"><span>Outbox</span><span class="tx-cw font-bold">0 lag</span></div>
+          </div>
+        </div>
+
+        <!-- Reservations Table -->
+        <div class="lg:col-span-12 bento p-5 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-sm font-bold tx-main">Live Reservations &amp; QR Check-In Desk</h3>
+            <input id="adminResSearch" class="input-box max-w-xs" placeholder="Search #CF code or patient..." />
+          </div>
+          <div class="overflow-x-auto">
+            <table>
+              <thead><tr><th>Code</th><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="adminResBody" class="text-xs tx-main"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 08 · MANAGE DOCTORS & SPECIALTIES -->
+      <div id="ad-2" class="sub-panel grid-cols-1 lg:grid-cols-12 gap-5" data-group="ad">
+        <div class="lg:col-span-4 bento p-5 space-y-3">
+          <span class="text-xs font-semibold tx-c1">Route: /admin/catalog</span>
+          <h3 class="text-base font-bold tx-main">Add New Specialist</h3>
+          <input id="newDocName" class="input-box" placeholder="Full Name (e.g. Dr. Rami Hassan)" />
+          <select id="newDocSpec" class="input-box"><option>Cardiology</option><option>Neurology</option><option>Dermatology</option><option>Pediatrics</option></select>
+          <div class="grid grid-cols-2 gap-2"><input id="newDocFee" class="input-box" placeholder="Fee ($)" value="50" /><input id="newDocExp" class="input-box" placeholder="Years Exp" value="8" /></div>
+          <button type="button" class="glow-btn w-full py-2.5 text-xs" onclick="addDoctor()">Create Doctor Profile</button>
+        </div>
+        <div class="lg:col-span-8 bento p-5 space-y-3">
+          <h3 class="text-base font-bold tx-main">Registered Specialists Directory</h3>
+          <div class="overflow-x-auto">
+            <table>
+              <thead><tr><th>Doctor</th><th>Specialty</th><th>Fee</th><th>Exp</th><th>Status</th></tr></thead>
+              <tbody id="adminDocBody" class="text-xs tx-main"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: MOBILE — FLUTTER APP (5 RICH SCREENS)
+         ============================================================ -->
+    <section id="sec-mobile" class="section-panel space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider tx-c1">Mobile · Flutter App (5 Complete Screens · Android + Flutter Web)</h2>
+      </div>
+      <div class="flex flex-wrap justify-center gap-5">
+        <!-- 01 Auth -->
+        <div class="phone-frame"><div class="phone-screen">
+          <div class="space-y-4">
+            <div class="flex justify-between text-xs tx-subtle"><span>9:41</span><span class="tx-c1 font-bold">01 · Auth</span><span>5G</span></div>
+            <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center font-black text-base shadow-lg" style="background:linear-gradient(135deg,var(--c-1),var(--c-2),var(--c-w)); color:#051113;">CF</div>
+            <div class="text-center"><div class="font-bold text-lg grad-text">ClinicFlow</div><div class="text-xs tx-muted">Your calm medical companion</div></div>
+            <div class="space-y-2.5">
+              <input class="input-box" placeholder="Email" value="patient@clinicflow.dev" />
+              <input class="input-box" type="password" placeholder="Password" value="••••••••" />
+              <button type="button" class="glow-btn w-full py-2.5 text-xs">Sign In</button>
+              <button type="button" class="chip w-full py-2 rounded-xl text-xs font-semibold">Continue with Google</button>
+            </div>
+          </div>
+          <div class="text-center text-xs tx-subtle">Bearer JWT · flutter_secure_storage</div>
+        </div></div>
+
+        <!-- 02 Home -->
+        <div class="phone-frame"><div class="phone-screen">
+          <div class="space-y-3">
+            <div class="flex justify-between items-center text-xs"><span class="tx-c1 font-bold">02 · Home</span><span class="chip px-2 py-0.5 rounded-full">EN / ع</span></div>
+            <div><div class="text-xs tx-muted">Good evening,</div><div class="text-base font-bold tx-main">Omar Khaled</div></div>
+            <input class="input-box" placeholder="Search doctor or specialty..." />
+            <div class="flex gap-1.5 text-xs overflow-x-auto"><span class="chip active px-2.5 py-1 rounded-full">All</span><span class="chip px-2.5 py-1 rounded-full">Cardio</span><span class="chip px-2.5 py-1 rounded-full">Neuro</span><span class="chip px-2.5 py-1 rounded-full">Derm</span></div>
+            <div class="tile selected p-3 space-y-1 text-xs"><div class="flex justify-between font-bold"><span>Dr. Layla Mansour</span><span class="tx-cw">$45</span></div><div class="tx-muted">Cardiology · ★ 4.9 · Next 09:30 AM</div></div>
+            <div class="tile p-3 space-y-1 text-xs"><div class="flex justify-between font-bold"><span>Dr. Nadia Al-Harbi</span><span class="tx-cw">$60</span></div><div class="tx-muted">Neurology · ★ 5.0 · Next 11:00 AM</div></div>
+            <div class="tile p-3 space-y-1 text-xs"><div class="flex justify-between font-bold"><span>Dr. Kareem Tarek</span><span class="tx-cw">$35</span></div><div class="tx-muted">Dermatology · ★ 4.8 · Next 02:30 PM</div></div>
+          </div>
+          <div class="flex justify-around pt-2.5 border-t text-xs tx-muted" style="border-color:color-mix(in srgb,var(--t-main) 10%,transparent);"><strong class="tx-c1">Home</strong><span>Visits</span><span>Vault</span><span>Profile</span></div>
+        </div></div>
+
+        <!-- 03 Book Slot -->
+        <div class="phone-frame"><div class="phone-screen">
+          <div class="space-y-3">
+            <div class="text-xs font-bold tx-c1">03 · Book Slot</div>
+            <div class="tile p-3 flex items-center gap-3 text-xs">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold" style="background:linear-gradient(135deg,var(--c-1),var(--c-2)); color:#051113;">LM</div>
+              <div><div class="font-bold tx-main">Dr. Layla Mansour</div><div class="tx-muted">Cardiology · ★ 4.9 · $45</div></div>
+            </div>
+            <div class="text-xs font-semibold tx-main">Select Date</div>
+            <div class="grid grid-cols-3 gap-1.5 text-xs"><div class="chip active rounded-xl py-2 text-center">Today</div><div class="chip rounded-xl py-2 text-center">Tom</div><div class="chip rounded-xl py-2 text-center">Sun</div></div>
+            <div class="text-xs font-semibold tx-main">Available 30-min Slots</div>
+            <div class="grid grid-cols-2 gap-1.5 text-xs">
+              <div class="chip active rounded-xl py-2 text-center">09:30 AM</div>
+              <div class="chip disabled rounded-xl py-2 text-center">10:00 AM</div>
+              <div class="chip rounded-xl py-2 text-center">11:00 AM</div>
+              <div class="chip rounded-xl py-2 text-center">02:30 PM</div>
+            </div>
+            <input class="input-box" placeholder="Visit reason (optional)" />
+          </div>
+          <button type="button" class="glow-btn w-full py-2.5 text-xs">Confirm Booking</button>
+        </div></div>
+
+        <!-- 04 Visits & QR -->
+        <div class="phone-frame"><div class="phone-screen">
+          <div class="space-y-3">
+            <div class="text-xs font-bold tx-c1">04 · My Visits &amp; QR</div>
+            <div class="holo-pass rounded-2xl p-4 space-y-2.5 text-xs">
+              <div class="flex justify-between"><strong class="tx-cw">#CF-8092</strong><span class="tx-c1 font-semibold">Confirmed</span></div>
+              <div class="font-bold text-sm tx-main">Dr. Layla Mansour</div>
+              <div class="tx-muted">Today · 09:30 AM · Room 204</div>
+              <div class="w-24 h-24 mx-auto rounded-2xl p-2" style="background:rgba(4,10,13,0.92); border:1px solid color-mix(in srgb,var(--t-main) 20%,transparent);" id="mobQrSvg"></div>
+              <div class="text-center tx-subtle">Scan at reception desk</div>
+            </div>
+            <button type="button" class="chip w-full py-2 rounded-xl text-xs" style="color:#F87171;">Cancel Appointment</button>
+          </div>
+          <div class="flex justify-around pt-2.5 border-t text-xs tx-muted" style="border-color:color-mix(in srgb,var(--t-main) 10%,transparent);"><span>Home</span><strong class="tx-c1">Visits</strong><span>Vault</span><span>Profile</span></div>
+        </div></div>
+
+        <!-- 05 Medical Vault -->
+        <div class="phone-frame"><div class="phone-screen">
+          <div class="space-y-3">
+            <div class="text-xs font-bold tx-c1">05 · Medical Vault</div>
+            <div class="tile p-3 space-y-1 text-xs">
+              <div class="flex justify-between"><span class="tx-c1 font-semibold">PDF · Cloudinary</span><span class="tx-subtle">Dec 14</span></div>
+              <div class="font-bold tx-main">ECG &amp; Cardiac Panel</div>
+              <div class="tx-muted">Dr. Layla Mansour · Normal</div>
+            </div>
+            <div class="tile p-3 space-y-1 text-xs">
+              <div class="flex justify-between"><span class="tx-cw font-semibold">Rx #RX-412</span><span class="tx-subtle">Dec 14</span></div>
+              <div class="font-bold tx-main">Vitamin D3 2000 IU</div>
+              <div class="tx-muted">Once daily · 30 days</div>
+            </div>
+            <div class="tile p-3 space-y-1 text-xs">
+              <div class="flex justify-between"><span class="tx-c2 font-semibold">PNG · MRI</span><span class="tx-subtle">Nov 28</span></div>
+              <div class="font-bold tx-main">Brain MRI Scan</div>
+              <div class="tx-muted">Dr. Nadia Al-Harbi · Clear</div>
+            </div>
+          </div>
+          <div class="flex justify-around pt-2.5 border-t text-xs tx-muted" style="border-color:color-mix(in srgb,var(--t-main) 10%,transparent);"><span>Home</span><span>Visits</span><strong class="tx-c1">Vault</strong><span>Profile</span></div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: ARCHITECTURE & ROUTE MAP
+         ============================================================ -->
+    <section id="sec-arch" class="section-panel space-y-4">
+      <h2 class="text-sm font-bold uppercase tracking-wider tx-cw">Architecture, API &amp; Database Map</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+        <div class="bento p-5 space-y-2.5">
+          <h3 class="text-sm font-bold tx-c1">.NET 10 Modular Monolith</h3>
+          <ul class="space-y-1.5 tx-muted">
+            <li>• <strong class="tx-main">Identity:</strong> Cookies (Web) + Bearer JWT (Mobile) + Google OAuth + Refresh Rotation</li>
+            <li>• <strong class="tx-main">Directory:</strong> Specialties, Doctors, Schedules + Redis Cache</li>
+            <li>• <strong class="tx-main">Appointments:</strong> Slot Engine, Unique Index Concurrency Guard, State Machine, QR Code</li>
+            <li>• <strong class="tx-main">MedicalRecords:</strong> Diagnosis, Rx, Cloudinary Upload + IDOR Guard</li>
+            <li>• <strong class="tx-main">Notifications:</strong> Outbox + Hangfire Reminders</li>
+          </ul>
+        </div>
+        <div class="bento p-5 space-y-2.5">
+          <h3 class="text-sm font-bold tx-c2">PostgreSQL Schema (10 Tables)</h3>
+          <ul class="space-y-1.5 tx-muted">
+            <li>• <code>Users</code> &amp; <code>RefreshTokens</code></li>
+            <li>• <code>Specialties</code>, <code>Doctors</code>, <code>DoctorSchedules</code></li>
+            <li>• <code>Appointments</code> (Unique active slot index)</li>
+            <li>• <code>MedicalRecords</code> &amp; <code>Prescriptions</code></li>
+            <li>• <code>MedicalAttachments</code> (Cloudinary URLs)</li>
+            <li>• <code>Notifications</code> &amp; <code>OutboxMessages</code></li>
+          </ul>
+        </div>
+        <div class="bento p-5 space-y-2.5">
+          <h3 class="text-sm font-bold tx-cw">Key REST Endpoints</h3>
+          <ul class="space-y-1.5 tx-muted">
+            <li>• <code>POST /api/auth/login|register|google|refresh</code></li>
+            <li>• <code>GET /api/directory/doctors|specialties</code></li>
+            <li>• <code>GET /api/appointments/slots?doctorId&amp;date</code></li>
+            <li>• <code>POST /api/appointments</code> (atomic lock)</li>
+            <li>• <code>PATCH /api/appointments/:id/status</code></li>
+            <li>• <code>POST /api/records/:id/attachments</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Dock -->
+  <nav class="dock" aria-label="Blueprint Sections">
+    <button type="button" class="dock-btn active" data-sec="sec-web-patient" data-i18n="navWebPatient">Web · Patient (4)</button>
+    <button type="button" class="dock-btn" data-sec="sec-doctor" data-i18n="navDoctor">Web · Doctor (2)</button>
+    <button type="button" class="dock-btn" data-sec="sec-admin" data-i18n="navAdmin">Web · Admin (2)</button>
+    <button type="button" class="dock-btn" data-sec="sec-mobile" data-i18n="navMobile">Mobile · Flutter (5)</button>
+    <button type="button" class="dock-btn" data-sec="sec-arch" data-i18n="navArch">Architecture</button>
+  </nav>
+
+  <script>
+    const qrSvg = `<svg viewBox="0 0 36 36" class="w-full h-full">
+      <rect x="2" y="2" width="10" height="10" rx="2" fill="none" stroke="var(--c-1)" stroke-width="2.4"/>
+      <rect x="5" y="5" width="4" height="4" rx="1" fill="var(--c-1)"/>
+      <rect x="24" y="2" width="10" height="10" rx="2" fill="none" stroke="var(--t-main)" stroke-width="2.4"/>
+      <rect x="27" y="5" width="4" height="4" rx="1" fill="var(--t-main)"/>
+      <rect x="2" y="24" width="10" height="10" rx="2" fill="none" stroke="var(--t-main)" stroke-width="2.4"/>
+      <rect x="5" y="27" width="4" height="4" rx="1" fill="var(--t-main)"/>
+      <rect x="16" y="4" width="4" height="4" rx="1" fill="var(--c-w)"/>
+      <rect x="16" y="16" width="4" height="4" rx="1" fill="var(--c-1)"/>
+      <rect x="24" y="16" width="4" height="4" rx="1" fill="var(--t-main)"/>
+      <rect x="16" y="24" width="4" height="4" rx="1" fill="var(--t-main)"/>
+      <rect x="24" y="24" width="10" height="4" rx="1" fill="var(--c-1)"/>
+      <rect x="28" y="30" width="6" height="4" rx="1" fill="var(--c-w)"/>
+    </svg>`;
+    document.getElementById('homeQrSvg').innerHTML = qrSvg;
+    document.getElementById('mobQrSvg').innerHTML = qrSvg;
+
+    // Bokeh particles
+    const bokeh = document.getElementById('bokehLayer');
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement('span');
+      const sz = 6 + (i % 5) * 6;
+      s.style.width = `${sz}px`; s.style.height = `${sz}px`;
+      s.style.left = `${(i * 7.3) % 100}%`;
+      s.style.animationDuration = `${16 + (i % 6) * 4}s`;
+      s.style.animationDelay = `-${(i * 2.7) % 18}s`;
+      bokeh.appendChild(s);
+    }
+
+    // Spotlight
+    document.querySelectorAll('.bento').forEach((c) => c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      c.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }));
+
+    let toastTimer = null;
+    function notify(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // Data
+    const doctors = [
+      { id: 1, init: 'LM', name: 'Dr. Layla Mansour', spec: 'Cardiology', fee: 45, exp: 12, rating: 4.9, reviews: 142, room: 'Room 204', avail: true, bio: 'Senior Interventional Cardiologist specializing in preventive heart care, ECG diagnostics, and hypertension management.', hospital: 'City Medical Center', active: true },
+      { id: 2, init: 'NA', name: 'Dr. Nadia Al-Harbi', spec: 'Neurology', fee: 60, exp: 15, rating: 5.0, reviews: 210, room: 'Room 308', avail: true, bio: 'Consultant Neurologist focused on migraine therapy, sleep disorders, and neuroimaging diagnostics.', hospital: 'City Medical Center', active: true },
+      { id: 3, init: 'KT', name: 'Dr. Kareem Tarek', spec: 'Dermatology', fee: 35, exp: 9, rating: 4.8, reviews: 98, room: 'Room 112', avail: true, bio: 'Board-certified Dermatologist treating clinical skin conditions, allergies, and minimally invasive care.', hospital: 'North Wing Clinic', active: true },
+      { id: 4, init: 'SA', name: 'Dr. Salma Ahmed', spec: 'Pediatrics', fee: 40, exp: 11, rating: 4.9, reviews: 164, room: 'Room 105', avail: true, bio: 'Dedicated Pediatrician covering infant wellness, immunizations, and childhood respiratory care.', hospital: 'Family Care Wing', active: true },
+      { id: 5, init: 'OM', name: 'Dr. Omar Mahmoud', spec: 'Cardiology', fee: 55, exp: 14, rating: 4.7, reviews: 88, room: 'Room 206', avail: false, bio: 'Echocardiography specialist with 14 years of experience in heart failure clinics.', hospital: 'City Medical Center', active: true },
+      { id: 6, init: 'HY', name: 'Dr. Huda Youssef', spec: 'Dermatology', fee: 38, exp: 7, rating: 4.8, reviews: 71, room: 'Room 114', avail: true, bio: 'Clinical dermatologist focusing on eczema, acne therapy, and pediatric dermatology.', hospital: 'North Wing Clinic', active: true }
+    ];
+
+    let selectedDoc = doctors[0], selectedDate = 'Today', selectedSlot = '09:30 AM', bookedOnce = false, hFilter = 'all';
+
+    function renderHomeDoctors() {
+      const list = document.getElementById('homeDoctorList');
+      const filtered = doctors.filter(d => d.active && (hFilter === 'all' || d.spec === hFilter)).slice(0, 4);
+      list.innerHTML = filtered.map(d => `
+        <div onclick="selectBookDoc(${d.id})" class="tile ${d.id === selectedDoc.id ? 'selected' : ''} p-3.5 cursor-pointer flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-xs shrink-0" style="background:linear-gradient(135deg,var(--c-1),var(--c-2)); color:#051113;">${d.init}</div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm tx-main truncate">${d.name}</div>
+              <div class="text-xs tx-muted truncate"><span class="tx-cw">★ ${d.rating}</span> · ${d.spec} · ${d.exp} yrs · ${d.avail ? '<span class="tx-c1">Today</span>' : '<span class="tx-subtle">Tomorrow</span>'}</div>
+            </div>
+          </div>
+          <div class="font-extrabold text-sm tabular-nums tx-cw shrink-0">$${d.fee}</div>
+        </div>`).join('');
+    }
+    function selectBookDoc(id) {
+      selectedDoc = doctors.find(d => d.id === id) || doctors[0];
+      document.getElementById('bookDocName').textContent = selectedDoc.name;
+      document.getElementById('bookDocMeta').textContent = `${selectedDoc.spec} · ${selectedDoc.room} · $${selectedDoc.fee} / 30 min`;
+      renderHomeDoctors();
+    }
+
+    document.querySelectorAll('[data-hspec]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-hspec]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); hFilter = b.getAttribute('data-hspec'); renderHomeDoctors();
+    }));
+    document.querySelectorAll('[data-date]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-date]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); selectedDate = b.getAttribute('data-date');
+    }));
+    document.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-slot]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); selectedSlot = b.getAttribute('data-slot');
+    }));
+    document.getElementById('confirmBookBtn').addEventListener('click', () => {
+      document.getElementById('qrPassBox').classList.remove('hidden');
+      document.getElementById('qrPassMeta').textContent = `${selectedDoc.name} · ${selectedDate}, ${selectedSlot}`;
+      if (!bookedOnce) {
+        bookedOnce = true;
+        document.getElementById('capPct').textContent = '76%';
+        document.getElementById('visitCount').textContent = '19 / 25';
+        document.getElementById('capRing').setAttribute('stroke-dashoffset', '75.4');
+      }
+      notify(`Booked with ${selectedDoc.name} at ${selectedSlot}`);
+    });
+
+    // Directory & Profile
+    let availOnly = false, profileDoc = doctors[0];
+    function renderDirectory() {
+      const q = (document.getElementById('dirSearch').value || '').toLowerCase();
+      const list = doctors.filter(d => (!availOnly || d.avail) && (d.name.toLowerCase().includes(q) || d.spec.toLowerCase().includes(q) || d.hospital.toLowerCase().includes(q)));
+      document.getElementById('dirGrid').innerHTML = list.map(d => `
+        <div onclick="showProfile(${d.id})" class="bento p-4 space-y-2.5 cursor-pointer">
+          <div class="flex justify-between items-start">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs" style="background:linear-gradient(135deg,var(--c-1),var(--c-w)); color:#051113;">${d.init}</div>
+            <span class="text-xs font-bold tx-cw">★ ${d.rating} <span class="tx-subtle">(${d.reviews})</span></span>
+          </div>
+          <div><div class="font-bold text-sm tx-main">${d.name}</div><div class="text-xs tx-muted">${d.spec} · ${d.exp} yrs</div></div>
+          <div class="flex justify-between items-center text-xs pt-1"><span class="${d.avail ? 'tx-c1' : 'tx-subtle'}">${d.avail ? 'Available Today' : 'Next: Tomorrow'}</span><strong class="tx-cw">$${d.fee}</strong></div>
+        </div>`).join('');
+      const p = profileDoc;
+      document.getElementById('dirProfile').innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-base" style="background:linear-gradient(135deg,var(--c-1),var(--c-2)); color:#051113;">${p.init}</div>
+          <div><div class="font-bold text-base tx-main">${p.name}</div><div class="text-xs tx-c1">${p.spec} · ${p.hospital}</div><div class="text-xs tx-cw">★ ${p.rating} (${p.reviews} verified reviews)</div></div>
+        </div>
+        <p class="text-xs tx-muted leading-relaxed">${p.bio}</p>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="tile p-2.5"><span class="tx-subtle">Fee</span><div class="font-bold tx-cw mt-0.5">$${p.fee} / visit</div></div>
+          <div class="tile p-2.5"><span class="tx-subtle">Location</span><div class="font-bold tx-main mt-0.5">${p.room}</div></div>
+        </div>
+        <button type="button" class="glow-btn w-full py-2.5 text-xs" onclick="selectBookDoc(${p.id}); document.querySelector('[data-target=wp-1]').click();">Book with ${p.name.split(' ')[1]}</button>`;
+    }
+    function showProfile(id) { profileDoc = doctors.find(d => d.id === id); renderDirectory(); }
+    document.getElementById('dirSearch').addEventListener('input', renderDirectory);
+    document.getElementById('dirAvailBtn').addEventListener('click', (e) => { availOnly = !availOnly; e.target.classList.toggle('active', availOnly); renderDirectory(); });
+
+    // Patient Visits
+    function renderPatientVisits(mode, btn) {
+      if (btn) { btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+      const el = document.getElementById('patientVisitsList');
+      if (mode === 'upcoming') {
+        el.innerHTML = `
+          <div class="holo-pass rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div><div class="text-xs font-bold tx-cw">#CF-8092 · <span class="tx-c1">Confirmed</span></div><div class="text-sm font-bold tx-main mt-0.5">Dr. Layla Mansour (Cardiology)</div><div class="text-xs tx-muted">Today · 09:30 AM · Room 204</div></div>
+            <div class="w-12 h-12 rounded-xl p-1 shrink-0" style="background:rgba(4,10,13,0.9);">${qrSvg}</div>
+          </div>`;
+      } else {
+        el.innerHTML = `
+          <div class="tile p-3.5 flex justify-between items-center text-xs"><div><strong class="tx-main">Dr. Kareem Tarek</strong><div class="tx-subtle">Dec 14, 2026 · Dermatology</div></div><span class="chip active px-2.5 py-1 rounded-full">Completed</span></div>
+          <div class="tile p-3.5 flex justify-between items-center text-xs"><div><strong class="tx-main">Dr. Nadia Al-Harbi</strong><div class="tx-subtle">Nov 28, 2026 · Neurology</div></div><span class="chip active px-2.5 py-1 rounded-full">Completed</span></div>`;
+      }
+    }
+
+    // Auth mode & role jump
+    function setAuthMode(m) {
+      document.getElementById('tabLogin').classList.toggle('active', m === 'login');
+      document.getElementById('tabReg').classList.toggle('active', m === 'register');
+      document.getElementById('authName').classList.toggle('hidden', m === 'login');
+      document.getElementById('authTitle').textContent = m === 'login' ? 'Sign In to ClinicFlow' : 'Create Patient Account';
+    }
+    function switchRole(label, secId) {
+      document.getElementById('activeRoleBadge').textContent = label;
+      document.querySelector(`.dock-btn[data-sec="${secId}"]`).click();
+      notify(`Switched demo view to ${label}`);
+    }
+
+    // Doctor Queue
+    const queue = [
+      { code: '#CF-8092', name: 'Omar Khaled', time: '09:30 AM', state: 'Checked In' },
+      { code: '#CF-8093', name: 'Sara Nabil', time: '10:00 AM', state: 'Confirmed' },
+      { code: '#CF-8094', name: 'Youssef Adel', time: '10:30 AM', state: 'Pending' },
+      { code: '#CF-8095', name: 'Mona Samir', time: '11:00 AM', state: 'Confirmed' }
+    ];
+    const flow = ['Pending', 'Confirmed', 'Checked In', 'Completed'];
+    function renderQueue() {
+      document.getElementById('docQueueList').innerHTML = queue.map((q, i) => `
+        <div onclick="document.getElementById('activePatTitle').textContent='${q.name} · ${q.code}'" class="tile p-3.5 cursor-pointer flex justify-between items-center text-xs">
+          <div><strong class="tx-main">${q.name}</strong><div class="tx-subtle">${q.time} · ${q.code}</div></div>
+          <button type="button" onclick="event.stopPropagation(); advanceQ(${i})" class="chip ${q.state === 'Checked In' || q.state === 'Completed' ? 'active' : ''} px-3 py-1 rounded-full text-xs">${q.state}</button>
+        </div>`).join('');
+    }
+    function advanceQ(i) {
+      queue[i].state = flow[(flow.indexOf(queue[i].state) + 1) % flow.length];
+      renderQueue(); notify(`${queue[i].name} → ${queue[i].state}`);
+    }
+    function addRxRow() {
+      const inp = document.getElementById('rxInput');
+      if (!inp.value.trim()) return;
+      document.getElementById('rxList').insertAdjacentHTML('beforeend', `<div class="tile px-3 py-2 flex justify-between"><span>${inp.value.trim()}</span><span class="tx-c1">Added</span></div>`);
+      inp.value = '';
+    }
+    function completeConsult() {
+      const el = document.getElementById('docDoneCount');
+      el.textContent = Number(el.textContent) + 1;
+      notify('Consultation completed & prescription synced to Patient Vault');
+    }
+
+    // Schedule Grid
+    const days = [
+      { d: 'Sunday', on: true, h: '09:00 – 17:00', s: 16 }, { d: 'Monday', on: true, h: '09:00 – 17:00', s: 16 },
+      { d: 'Tuesday', on: true, h: '10:00 – 18:00', s: 16 }, { d: 'Wednesday', on: true, h: '09:00 – 15:00', s: 12 },
+      { d: 'Thursday', on: true, h: '09:00 – 14:00', s: 10 }, { d: 'Friday', on: false, h: 'Day Off', s: 0 }, { d: 'Saturday', on: false, h: 'Day Off', s: 0 }
+    ];
+    function renderSchedule() {
+      document.getElementById('scheduleGrid').innerHTML = days.map((x, i) => `
+        <div onclick="days[${i}].on=!days[${i}].on; renderSchedule();" class="tile ${x.on ? 'selected' : ''} p-4 cursor-pointer space-y-1.5">
+          <div class="flex justify-between font-bold tx-main"><span>${x.d}</span><span class="${x.on ? 'tx-c1' : 'tx-subtle'}">${x.on ? 'Active' : 'Off'}</span></div>
+          <div class="tx-muted">${x.on ? x.h : 'Closed'}</div>
+          <div class="tx-subtle">${x.on ? `${x.s} slots generated` : '0 slots'}</div>
+        </div>`).join('');
+    }
+
+    // Admin Reservations & Doctors
+    const reservations = [
+      { code: '#CF-8092', pat: 'Omar Khaled', doc: 'Dr. Layla Mansour', time: '09:30 AM', status: 'Confirmed' },
+      { code: '#CF-8093', pat: 'Sara Nabil', doc: 'Dr. Nadia Al-Harbi', time: '11:00 AM', status: 'Checked In' },
+      { code: '#CF-8094', pat: 'Youssef Adel', doc: 'Dr. Kareem Tarek', time: '02:30 PM', status: 'Pending' },
+      { code: '#CF-8095', pat: 'Mona Samir', doc: 'Dr. Salma Ahmed', time: '04:00 PM', status: 'Confirmed' }
+    ];
+    function renderAdminRes() {
+      const q = (document.getElementById('adminResSearch').value || '').toLowerCase();
+      document.getElementById('adminResBody').innerHTML = reservations.filter(r => r.code.toLowerCase().includes(q) || r.pat.toLowerCase().includes(q)).map((r, i) => `
+        <tr>
+          <td class="font-bold tx-cw">${r.code}</td><td>${r.pat}</td><td class="tx-muted">${r.doc}</td><td class="tabular-nums">${r.time}</td>
+          <td><span class="chip ${r.status === 'Checked In' ? 'active' : ''} px-2.5 py-0.5 rounded-full text-xs">${r.status}</span></td>
+          <td><button type="button" class="glow-btn px-3 py-1 text-xs" onclick="reservations[${i}].status='Checked In'; renderAdminRes(); notify('Checked in ${r.code}')">Check-In</button></td>
+        </tr>`).join('');
+    }
+    document.getElementById('adminResSearch').addEventListener('input', renderAdminRes);
+
+    function renderAdminDocs() {
+      document.getElementById('adminDocCount').textContent = doctors.filter(d => d.active).length;
+      document.getElementById('adminDocBody').innerHTML = doctors.map((d, i) => `
+        <tr>
+          <td class="font-semibold">${d.name}</td><td class="tx-muted">${d.spec}</td><td class="tx-cw font-bold">$${d.fee}</td><td>${d.exp} yrs</td>
+          <td><button type="button" onclick="doctors[${i}].active=!doctors[${i}].active; renderAdminDocs(); renderHomeDoctors();" class="chip ${d.active ? 'active' : ''} px-2.5 py-0.5 rounded-full text-xs">${d.active ? 'Active' : 'Inactive'}</button></td>
+        </tr>`).join('');
+    }
+    function addDoctor() {
+      const name = document.getElementById('newDocName').value.trim();
+      if (!name) return;
+      const spec = document.getElementById('newDocSpec').value;
+      const fee = Number(document.getElementById('newDocFee').value) || 45;
+      const exp = Number(document.getElementById('newDocExp').value) || 5;
+      doctors.unshift({ id: Date.now(), init: 'DR', name, spec, fee, exp, rating: 5.0, reviews: 1, room: 'Room 109', avail: true, bio: `Specialist in ${spec}.`, hospital: 'City Medical Center', active: true });
+      document.getElementById('newDocName').value = '';
+      renderAdminDocs(); renderHomeDoctors(); renderDirectory();
+      notify(`Added ${name} & refreshed Redis directory cache`);
+    }
+
+    // Navigation
+    document.querySelectorAll('.dock-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+      document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(btn.getAttribute('data-sec')).classList.add('active');
+    }));
+    document.querySelectorAll('.sub-tab').forEach(btn => btn.addEventListener('click', () => {
+      const g = btn.getAttribute('data-group');
+      document.querySelectorAll(`.sub-tab[data-group="${g}"]`).forEach(b => b.classList.remove('active')); btn.classList.add('active');
+      document.querySelectorAll(`.sub-panel[data-group="${g}"]`).forEach(p => p.classList.remove('active'));
+      document.getElementById(btn.getAttribute('data-target')).classList.add('active');
+    }));
+
+    // i18n
+    let lang = 'en';
+    const tr = {
+      en: { dir:'ltr', btn:'العربية', headerSub:'Integrated Medical System · Interactive UI Blueprint (13 Screens)', sec1Title:'Web · Patient Portal & Auth (4 Screens)', tWp1:'01 · Home & Booking', tWp2:'02 · Directory & Profile', tWp3:'03 · Visits, Alerts & Vault', tWp4:'04 · Sign In & Register', heroTitle:'Healthcare that feels like calm, not a spreadsheet.', heroDesc:'Browse verified specialists, reserve concurrency-protected 30-minute slots, check in with an instant QR pass, and manage your encrypted medical vault.', capTitle:"Today's Capacity", specs:'Featured Specialists', navWebPatient:'Web · Patient (4)', navDoctor:'Web · Doctor (2)', navAdmin:'Web · Admin (2)', navMobile:'Mobile · Flutter (5)', navArch:'Architecture' },
+      ar: { dir:'rtl', btn:'English', headerSub:'نظام طبي متكامل · المخطط التفاعلي الشامل (13 شاشة)', sec1Title:'الويب · بوابة المريض والمصادقة (4 شاشات)', tWp1:'01 · الرئيسية والحجز', tWp2:'02 · الدليل وملف الطبيب', tWp3:'03 · المواعيد والسجل الطبي', tWp4:'04 · الدخول والتسجيل', heroTitle:'رعاية صحية تشعر معها بالهدوء والجمال، لا بالملل.', heroDesc:'تصفح الأطباء المعتمدين، احجز مواعيد محمية من التعارض، سجّل حضورك ببطاقة QR فورية، وتابع سجلك الطبي المشفر.', capTitle:'إشغال اليوم', specs:'أبرز الأطباء المختصين', navWebPatient:'ويب · المريض (4)', navDoctor:'ويب · الطبيب (2)', navAdmin:'ويب · الإدارة (2)', navMobile:'جوال · Flutter (5)', navArch:'المعمارية' }
+    };
+    document.getElementById('langBtn').addEventListener('click', () => {
+      lang = lang === 'en' ? 'ar' : 'en';
+      const t = tr[lang];
+      document.documentElement.dir = t.dir; document.documentElement.lang = lang;
+      document.getElementById('langBtn').textContent = t.btn;
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (t[k]) el.textContent = t[k]; });
+    });
+
+    // Init all views
+    renderHomeDoctors(); renderDirectory(); renderPatientVisits('upcoming');
+    renderQueue(); renderSchedule(); renderAdminRes(); renderAdminDocs();
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+﻿<!-- Living Atmosphere: 3 Aurora Orbs + 14 Bokeh Particles + Film Grain -->
+<div class="cf-atmosphere" aria-hidden="true">
+  <div class="cf-orb cf-orb-1"></div>
+  <div class="cf-orb cf-orb-2"></div>
+  <div class="cf-orb cf-orb-3"></div>
+  @for (dot of bokehDots; track $index) {
+    <div
+      class="cf-bokeh"
+      [style.left]="dot.left"
+      [style.width]="dot.size"
+      [style.height]="dot.size"
+      [style.--dur]="dot.dur"
+      [style.--delay]="dot.delay"
+    ></div>
+  }
+</div>
+<div class="cf-grain" aria-hidden="true"></div>
+
+<div class="cf-container">
+  <!-- Unified Top Navigation Bar: Brand + Centered Nav + Language & Auth -->
+  <header class="bento cf-topbar">
+    <a
+      [routerLink]="auth.isAdmin() ? '/admin' : (auth.isDoctor() ? '/doctor' : '/')"
+      class="cf-brand"
+    >
+      <div class="cf-brand-mark" aria-hidden="true">C+</div>
+      <div class="cf-brand-text">
+        <div class="font-heading cf-brand-name">ClinicFlow</div>
+        <div class="cf-brand-tag">{{ i18n.t('brandTag') }}</div>
+      </div>
+    </a>
+
+    <nav class="cf-topnav" [attr.aria-label]="i18n.isArabic() ? 'التنقل الرئيسي' : 'Primary Navigation'">
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="cf-nav-item">
+          {{ i18n.t('navAdmin') }}
+        </a>
+        <a routerLink="/admin/directory" routerLinkActive="active" class="cf-nav-item">
+          {{ i18n.t('manageDirectory') }}
+        </a>
+      } @else if (auth.isDoctor()) {
+        <a routerLink="/doctor" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="cf-nav-item">
+          {{ i18n.t('navDoctor') }}
+        </a>
+        <a routerLink="/doctor/schedule" routerLinkActive="active" class="cf-nav-item">
+          {{ i18n.t('weeklySchedule') }}
+        </a>
+        <a routerLink="/doctors" routerLinkActive="active" class="cf-nav-item">
+          {{ i18n.t('navDoctors') }}
+        </a>
+      } @else {
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="cf-nav-item">
+          {{ i18n.t('navHome') }}
+        </a>
+        <a routerLink="/doctors" routerLinkActive="active" class="cf-nav-item">
+          {{ i18n.t('navDoctors') }}
+        </a>
+        @if (auth.isPatient()) {
+          <a routerLink="/vault" routerLinkActive="active" class="cf-nav-item">
+            {{ i18n.t('navVault') }}
+          </a>
+        }
+      }
+    </nav>
+
+    <div class="cf-topbar-actions">
+      <button type="button" class="ghost-btn cf-topbar-btn" (click)="i18n.toggle()">
+        {{ i18n.isArabic() ? 'EN' : 'العربية' }}
+      </button>
+
+      @if (auth.user(); as user) {
+        <span class="status-pill status-checkedin cf-user-pill" [title]="user.fullName + ' · ' + i18n.roleLabel(user.role)">
+          <span class="cf-user-name">{{ user.fullName }}</span>
+          <span class="cf-user-role">· {{ i18n.roleLabel(user.role) }}</span>
+        </span>
+        <button type="button" class="ghost-btn cf-topbar-btn" (click)="logout()">
+          {{ i18n.t('signOut') }}
+        </button>
+      } @else {
+        <a routerLink="/auth" class="glow-btn cf-signin-btn">
+          {{ i18n.t('signIn') }}
+        </a>
+      }
+    </div>
+  </header>
+
+  <main>
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<!-- Unified Living Custom Cursor (Desktop, driven outside Angular Zone) -->
+<div #cursorEl class="cf-cursor" aria-hidden="true">
+  <svg class="cf-cursor-svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <defs>
+      <linearGradient id="cfCursorGrad" x1="2" y1="2" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" style="stop-color: var(--c-1)" />
+        <stop offset="55%" style="stop-color: var(--c-2)" />
+        <stop offset="100%" style="stop-color: var(--c-w)" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M3.2 2.6 L19.4 10.6 L12.3 13.1 L9.7 20.1 Z"
+      fill="url(#cfCursorGrad)"
+      stroke="#051113"
+      stroke-width="1.65"
+      stroke-linejoin="round"
+    />
+  </svg>
+  <span class="cf-cursor-ibeam"></span>
+</div>
+
+<!-- Toast Notifications -->
+@if (toast.items().length > 0) {
+  <div role="status" aria-live="polite" class="cf-toast-stack">
+    @for (t of toast.items(); track t.id) {
+      <button
+        type="button"
+        class="bento cf-toast-item"
+        (click)="toast.dismiss(t.id)"
+        [style.borderColor]="t.type === 'error' ? '#EF4444' : t.type === 'success' ? 'var(--c-2)' : 'var(--c-1)'"
+      >
+        {{ t.text }}
+      </button>
+    }
+  </div>
+}

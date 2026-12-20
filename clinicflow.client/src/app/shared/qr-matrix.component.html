@@ -1,0 +1,5 @@
+<svg [attr.width]="size" [attr.height]="size" viewBox="0 0 21 21" class="qr-svg" role="img" [attr.aria-label]="'QR ' + value">
+  @for (cell of cells; track $index) {
+    <rect [attr.x]="cell.x" [attr.y]="cell.y" width="1" height="1" fill="#051113" />
+  }
+</svg>

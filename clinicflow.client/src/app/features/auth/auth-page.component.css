@@ -1,0 +1,133 @@
+.auth-wrap {
+  max-width: 520px;
+  margin: 0.5rem auto 1.25rem;
+}
+
+.auth-card {
+  padding: 1.5rem 1.7rem;
+}
+
+.auth-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.auth-title {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 800;
+}
+
+.auth-sub {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--t-muted);
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding: 0.3rem;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.tab-btn {
+  border-radius: 12px;
+  padding: 0.55rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--t-muted);
+  margin-bottom: 0.35rem;
+}
+
+.error-box {
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  font-size: 0.84rem;
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.1rem 0 0.9rem;
+  color: var(--t-subtle);
+  font-size: 0.76rem;
+}
+
+.or-divider span {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.google-slot {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.google-fallback-btn {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+}
+
+.google-hint {
+  margin-top: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--c-w);
+  background: rgba(252, 211, 77, 0.10);
+  border: 1px solid rgba(252, 211, 77, 0.28);
+}
+
+.dev-box {
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dev-title {
+  font-size: 0.75rem;
+  color: var(--c-w);
+  font-weight: 600;
+  margin-bottom: 0.55rem;
+}
+
+.dev-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dev-btn {
+  font-size: 0.78rem;
+  padding: 0.42rem 0.75rem;
+}

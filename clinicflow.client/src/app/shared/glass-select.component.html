@@ -1,0 +1,36 @@
+<div class="gs-root" [class.open]="open()">
+  <button
+    type="button"
+    class="gs-trigger"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="open()"
+    (click)="toggle($event)"
+  >
+    <span class="gs-value">{{ selectedLabel() }}</span>
+    <span class="gs-arrow" [class.rotated]="open()" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </span>
+  </button>
+
+  @if (open()) {
+    <div class="gs-menu" role="listbox">
+      @for (opt of options; track opt.value ?? '__null__') {
+        <button
+          type="button"
+          role="option"
+          [attr.aria-selected]="opt.value === value"
+          class="gs-option"
+          [class.active]="opt.value === value"
+          (click)="pick(opt.value, $event)"
+        >
+          <span class="gs-opt-text">{{ opt.label }}</span>
+          @if (opt.value === value) {
+            <span class="gs-check" aria-hidden="true">●</span>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>

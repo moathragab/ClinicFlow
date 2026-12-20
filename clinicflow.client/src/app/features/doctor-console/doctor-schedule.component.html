@@ -1,0 +1,52 @@
+<div class="sched-wrap">
+  <div class="sched-head">
+    <h1 class="grad-text sched-title">{{ i18n.t('weeklySchedule') }}</h1>
+    <div class="sched-actions">
+      @if (portalDoctors().length > 1) {
+        <div class="sched-doc-select">
+          <app-glass-select
+            [options]="doctorOptions()"
+            [value]="doctorId() ?? ''"
+            (valueChange)="onDoctorSelected($event)"
+          />
+        </div>
+      }
+      <a routerLink="/doctor" class="ghost-btn link-btn">{{ i18n.t('doctorQueueTitle') }}</a>
+    </div>
+  </div>
+
+  <div class="bento sched-card">
+    @if (loading()) {
+      <div class="skeleton skel-sched"></div>
+    } @else {
+      <div class="days-list">
+        @for (d of days(); track d.dayOfWeek) {
+          <div class="day-row">
+            <div class="day-name">{{ i18n.dayName(d.dayOfWeek) }}</div>
+            <button
+              type="button"
+              (click)="d.isWorkingDay = !d.isWorkingDay"
+              [class]="d.isWorkingDay ? 'glow-btn toggle-btn' : 'ghost-btn toggle-btn'"
+            >
+              {{ d.isWorkingDay ? i18n.t('openDay') : i18n.t('offDay') }}
+            </button>
+            <input class="cf-input tabular-nums" type="time" [(ngModel)]="d.startTime" [disabled]="!d.isWorkingDay" />
+            <input class="cf-input tabular-nums" type="time" [(ngModel)]="d.endTime" [disabled]="!d.isWorkingDay" />
+            <app-glass-number
+              [value]="d.slotMinutes"
+              [min]="15"
+              [max]="60"
+              [step]="15"
+              [disabled]="!d.isWorkingDay"
+              (valueChange)="d.slotMinutes = $event ?? 30"
+            />
+          </div>
+        }
+      </div>
+
+      <button type="button" class="glow-btn save-btn" [disabled]="saving() || !doctorId()" (click)="save()">
+        {{ saving() ? i18n.t('loading') : i18n.t('saveSchedule') }}
+      </button>
+    }
+  </div>
+</div>

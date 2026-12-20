@@ -1,0 +1,37 @@
+.page-stack { display: flex; flex-direction: column; gap: 1.25rem; }
+.top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.page-title { margin: 0; font-size: 1.55rem; font-weight: 800; }
+.link-btn { text-decoration: none; }
+
+.kpi-card { padding: 1.25rem; }
+.kpi-label { font-size: 0.78rem; color: var(--t-muted); }
+.kpi-val { font-size: 1.65rem; font-weight: 800; margin-top: 0.25rem; }
+.accent-1 { color: var(--c-1); }
+.accent-2 { color: var(--c-2); }
+.accent-w { color: var(--c-w); }
+
+.mid-row { align-items: start; }
+.panel-card { padding: 1.5rem; }
+.panel-title { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.checkin-box { display: flex; flex-direction: column; gap: 1rem; }
+.checkin-form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: stretch; }
+.checkin-input { flex: 1 1 180px; min-width: 0; }
+.checkin-btn { flex: 0 1 auto; padding-inline: 1.25rem; }
+.health-row { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.65rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+.demand-title { margin-bottom: 0.85rem; }
+.demand-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.demand-meta { display: flex; justify-content: space-between; font-size: 0.83rem; margin-bottom: 0.25rem; }
+.demand-count { color: var(--c-1); font-weight: 700; }
+.demand-track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.demand-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--c-1), var(--c-w)); }
+.muted-msg { color: var(--t-muted); font-size: 0.85rem; }
+
+.table-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.7rem; margin-bottom: 1rem; }
+.search-box { flex: 1 1 200px; max-width: 280px; min-width: 0; }
+.table-scroll { overflow-x: auto; }
+.appt-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.appt-table th { text-align: start; color: var(--t-muted); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 0.65rem; white-space: nowrap; }
+.appt-table td { padding: 0.65rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.code-cell { font-weight: 700; color: var(--c-1); white-space: nowrap; }
+.time-cell { color: var(--t-muted); white-space: nowrap; }

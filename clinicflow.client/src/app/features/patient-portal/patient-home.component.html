@@ -1,0 +1,257 @@
+<div class="page-stack">
+  <div class="grid-2 hero-row">
+    <div class="hero-frame">
+      <div class="bento hero-card">
+        <div>
+          <span class="status-pill status-checkedin hero-badge">
+            <span class="live-dot"></span>
+            {{ i18n.t('heroBadge') }}
+          </span>
+          <h1 class="hero-title">
+            {{ i18n.t('heroTitleStart') }}
+            <span class="grad-text">{{ i18n.t('heroTitleGrad') }}</span>
+          </h1>
+          <p class="hero-sub">{{ i18n.t('heroSub') }}</p>
+        </div>
+
+        <div class="hero-actions">
+          @if (auth.isDoctor()) {
+            <a routerLink="/doctor" class="glow-btn action-link">{{ i18n.t('navDoctor') }}</a>
+          } @else if (auth.isAdmin()) {
+            <a routerLink="/admin" class="glow-btn action-link">{{ i18n.t('navAdmin') }}</a>
+          } @else {
+            <a href="#booking-panel" class="glow-btn action-link">{{ i18n.t('bookNow') }}</a>
+          }
+          <a routerLink="/doctors" class="ghost-btn action-link">{{ i18n.t('exploreDoctors') }}</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento telemetry-card">
+      <div class="telemetry-top">
+        <div>
+          <div class="telemetry-label">{{ i18n.t('liveHeartbeat') }}</div>
+          <div class="tabular-nums telemetry-count">
+            {{ pulse()?.activeDoctors ?? doctors().length }} {{ i18n.isArabic() ? 'أطباء متاحين' : 'Active Specialists' }}
+          </div>
+          @if (pulse(); as p) {
+            <div class="tabular-nums pulse-slots-meta">
+              {{ i18n.isArabic()
+                ? (p.availableSlots + ' متاح من ' + p.totalSlots + ' · ' + p.bookedSlots + ' محجوز')
+                : (p.availableSlots + ' of ' + p.totalSlots + ' open · ' + p.bookedSlots + ' booked') }}
+            </div>
+          }
+        </div>
+        <div class="ring-wrap">
+          <svg width="64" height="64" viewBox="0 0 64 64" class="ring-svg">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" />
+            <circle
+              cx="32"
+              cy="32"
+              r="26"
+              fill="none"
+              stroke="url(#cfRingGrad)"
+              stroke-width="6"
+              stroke-linecap="round"
+              stroke-dasharray="163.36"
+              [attr.stroke-dashoffset]="163.36 - (163.36 * occupancyPercent()) / 100"
+            />
+            <defs>
+              <linearGradient id="cfRingGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" style="stop-color:var(--c-1)" />
+                <stop offset="100%" style="stop-color:var(--c-w)" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="tabular-nums ring-text">{{ occupancyPercent() }}%</span>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 360 66" class="ecg-svg" fill="none">
+        <defs>
+          <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:var(--c-1)" />
+            <stop offset="55%" style="stop-color:var(--c-2)" />
+            <stop offset="100%" style="stop-color:var(--c-w)" />
+          </linearGradient>
+        </defs>
+        <path
+          pathLength="420"
+          [attr.d]="pulsePathD()"
+          stroke="rgba(255,255,255,0.1)"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          class="ecg-path"
+          pathLength="420"
+          [attr.d]="pulsePathD()"
+          stroke="url(#ecgGrad)"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+      <div class="telemetry-foot">
+        <span>{{ i18n.t('occupancy') }} · <strong class="load-pill">{{ loadLabel() }}</strong></span>
+        <span class="tabular-nums spec-count">{{ pulse()?.activeSpecialties ?? specialties().length }} {{ i18n.isArabic() ? 'تخصصات' : 'Specialties' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="booking-panel" class="grid-2 booking-row">
+    <div class="bento panel-card">
+      <div class="panel-head">
+        <h2 class="panel-title">{{ i18n.t('selectDoctor') }}</h2>
+        <input
+          class="cf-input search-input"
+          type="search"
+          [placeholder]="i18n.t('searchDoctors')"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="onSearchChange($event)"
+        />
+      </div>
+
+      <div class="chips-row">
+        <button
+          type="button"
+          (click)="selectSpecialty(null)"
+          [class]="selectedSpecialtyId() === null ? 'glow-btn chip-btn' : 'ghost-btn chip-btn'"
+        >
+          {{ i18n.t('allSpecialties') }}
+        </button>
+        @for (sp of specialties(); track sp.id) {
+          <button
+            type="button"
+            (click)="selectSpecialty(sp.id)"
+            [class]="selectedSpecialtyId() === sp.id ? 'glow-btn chip-btn' : 'ghost-btn chip-btn'"
+          >
+            {{ i18n.isArabic() ? sp.nameAr : sp.name }} ({{ sp.activeDoctorCount }})
+          </button>
+        }
+      </div>
+
+      @if (loadingDoctors()) {
+        <div class="stack-sm">
+          <div class="skeleton skel-row"></div>
+          <div class="skeleton skel-row"></div>
+        </div>
+      } @else if (doctorsError()) {
+        <div class="error-banner">{{ doctorsError() }}</div>
+      } @else if (doctors().length === 0) {
+        <div class="empty-box">
+          {{ i18n.isArabic() ? 'لا يوجد أطباء مطابقون لبحثك.' : 'No doctors match your search.' }}
+        </div>
+      } @else {
+        <div class="stack-sm">
+          @for (doc of doctors(); track doc.id) {
+            <button
+              type="button"
+              (click)="pickDoctor(doc)"
+              class="doc-item"
+              [attr.data-doctor-id]="doc.id"
+              [class.selected]="selectedDoctor()?.id === doc.id"
+            >
+              <div>
+                <div class="doc-name">{{ i18n.isArabic() ? doc.fullNameAr : doc.fullName }}</div>
+                <div class="doc-meta">
+                  {{ i18n.isArabic() ? doc.specialtyNameAr : doc.specialtyName }} · {{ i18n.formatRoom(doc.roomNumber) }} · {{ doc.yearsExperience }} {{ i18n.t('yearsExp') }}
+                </div>
+              </div>
+              <div class="doc-price-col">
+                <div class="tabular-nums doc-rating">★ {{ doc.rating.toFixed(1) }}</div>
+                <div class="tabular-nums doc-fee" dir="ltr">${{ doc.consultationFee }}</div>
+              </div>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="bento panel-card booking-box" [class.spotlight-focus]="bookingHighlight()">
+      @if (selectedDoctor(); as doc) {
+        <div>
+          <div class="selected-spec">{{ i18n.isArabic() ? doc.specialtyNameAr : doc.specialtyName }}</div>
+          <h3 class="selected-name">{{ i18n.isArabic() ? doc.fullNameAr : doc.fullName }}</h3>
+          <p class="selected-bio">{{ i18n.isArabic() ? (doc.bioAr || doc.bio) : doc.bio }}</p>
+        </div>
+
+        <div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.45rem; margin-bottom:0.4rem;">
+            <label class="field-label" style="margin:0;">{{ i18n.t('pickDate') }}</label>
+            <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
+              <button type="button" [class]="selectedDate() === todayDate ? 'glow-btn chip-btn' : 'ghost-btn chip-btn'" (click)="onDateChange(todayDate)">{{ i18n.t('todayLabel') }}</button>
+              <button type="button" [class]="selectedDate() === tomorrowDate ? 'glow-btn chip-btn' : 'ghost-btn chip-btn'" (click)="onDateChange(tomorrowDate)">
+                {{ i18n.t('tomorrowLabel') }}
+              </button>
+              <button type="button" [class]="selectedDate() === nextWorkdayDate && nextWorkdayDate !== tomorrowDate ? 'glow-btn chip-btn' : 'ghost-btn chip-btn'" (click)="onDateChange(nextWorkdayDate)">{{ i18n.t('nextWorkdayLabel') }}</button>
+            </div>
+          </div>
+          <app-glass-date-picker
+            [min]="todayDate"
+            [value]="selectedDate()"
+            (valueChange)="onDateChange($event)"
+          />
+        </div>
+
+        <div>
+          <div class="field-label">{{ i18n.t('availableSlots') }}</div>
+          @if (loadingSlots()) {
+            <div class="skeleton skel-slots"></div>
+          } @else if (slots().length === 0) {
+            <div class="no-slots">{{ i18n.t('noSlots') }}</div>
+          } @else {
+            <div class="slots-grid">
+              @for (s of slots(); track s.startAtUtc) {
+                <button
+                  type="button"
+                  [disabled]="!s.isAvailable"
+                  (click)="selectedSlot.set(s)"
+                  class="tabular-nums slot-btn"
+                  [class.active]="selectedSlot()?.startAtUtc === s.startAtUtc"
+                >
+                  {{ i18n.formatSlot(s.label) }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div>
+          <input class="cf-input" type="text" [(ngModel)]="reason" [placeholder]="i18n.t('visitReason')" />
+        </div>
+
+        @if (auth.isPatient()) {
+          <button type="button" class="glow-btn" [disabled]="!selectedSlot() || booking()" (click)="bookSelectedSlot()">
+            {{ booking() ? i18n.t('loading') : i18n.t('confirmBooking') }}
+          </button>
+        } @else if (auth.isAdmin()) {
+          <a routerLink="/admin" class="ghost-btn action-link">
+            {{ i18n.isArabic() ? 'حساب الإدارة للتحكم والتعديل فقط — الانتقال للوحة الإدارة' : 'Admin account is for management only — Go to Admin Dashboard' }}
+          </a>
+        } @else if (auth.isDoctor()) {
+          <a routerLink="/doctor" class="ghost-btn action-link">
+            {{ i18n.isArabic() ? 'حساب الطبيب للمعاينة والجدول فقط — الانتقال لبوابة الأطباء' : 'Doctor account is for consultations only — Go to Doctor Console' }}
+          </a>
+        } @else {
+          <button type="button" class="glow-btn" (click)="goToAuth()">
+            {{ i18n.t('signInToBook') }}
+          </button>
+        }
+      }
+
+      @if (bookedAppointment(); as appt) {
+        <div class="holo-pass pass-row">
+          <div>
+            <div class="pass-kicker">{{ i18n.t('qrPassTitle') }}</div>
+            <div class="tabular-nums pass-code">{{ appt.code }}</div>
+            <div class="pass-meta">{{ i18n.formatRoom(appt.roomNumber) }} · {{ i18n.formatDate(appt.startAtUtc, 'datetime') }}</div>
+          </div>
+          <app-qr-matrix [value]="appt.checkInToken" [size]="78"></app-qr-matrix>
+        </div>
+      }
+    </div>
+  </div>
+</div>

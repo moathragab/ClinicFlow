@@ -1,0 +1,91 @@
+.gn-wrap {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(4, 10, 12, 0.55);
+  border: 1px solid color-mix(in srgb, var(--c-1) 20%, rgba(255, 255, 255, 0.10));
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.gn-wrap:hover:not(.disabled) {
+  border-color: color-mix(in srgb, var(--c-1) 42%, rgba(255, 255, 255, 0.16));
+}
+
+.gn-wrap:focus-within:not(.disabled) {
+  border-color: var(--c-1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-1) 18%, transparent);
+}
+
+.gn-wrap.disabled {
+  opacity: 0.5;
+}
+
+.gn-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--t-main);
+  font-size: 0.9rem;
+  padding: 0.7rem 0.75rem;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.gn-wrap.compact .gn-input {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.86rem;
+}
+
+.gn-input::placeholder {
+  color: var(--t-subtle);
+}
+
+.gn-input::-webkit-inner-spin-button,
+.gn-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.gn-stepper {
+  display: flex;
+  flex-direction: column;
+  width: 26px;
+  flex-shrink: 0;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.gn-btn {
+  flex: 1 1 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--t-muted);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.gn-btn + .gn-btn {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gn-btn:hover:not(:disabled) {
+  color: var(--c-1);
+  background: color-mix(in srgb, var(--c-1) 18%, transparent);
+}
+
+.gn-btn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--c-1) 30%, transparent);
+}
+
+.gn-btn:disabled {
+  cursor: not-allowed;
+}

@@ -1,0 +1,56 @@
+<div class="gdp-root" [class.open]="open()">
+  <button type="button" class="gdp-trigger" [attr.aria-expanded]="open()" aria-haspopup="dialog" (click)="toggle($event)">
+    <span class="gdp-left">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="gdp-icon" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="4" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+      <span class="tabular-nums">{{ formattedValue() }}</span>
+    </span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="gdp-caret" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  @if (open()) {
+    <div class="gdp-popover" (click)="$event.stopPropagation()">
+      <div class="gdp-nav">
+        <button type="button" class="gdp-nav-btn" (click)="shiftMonth(-1, $event)" [attr.aria-label]="i18n.isArabic() ? 'الشهر السابق' : 'Previous month'">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <span class="gdp-month">{{ monthTitle() }}</span>
+        <button type="button" class="gdp-nav-btn" (click)="shiftMonth(1, $event)" [attr.aria-label]="i18n.isArabic() ? 'الشهر التالي' : 'Next month'">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="gdp-weekdays">
+        @for (w of weekdays(); track w) {
+          <div class="gdp-wd">{{ w }}</div>
+        }
+      </div>
+
+      <div class="gdp-grid">
+        @for (cell of daysGrid(); track cell.iso) {
+          <button
+            type="button"
+            class="gdp-day tabular-nums"
+            [class.muted]="!cell.inMonth"
+            [class.today]="cell.isToday"
+            [class.selected]="cell.iso === value"
+            [disabled]="cell.disabled"
+            (click)="pickDay(cell, $event)"
+          >
+            {{ cell.day }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>

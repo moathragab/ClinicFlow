@@ -1,0 +1,43 @@
+.page-stack { display: flex; flex-direction: column; gap: 1.25rem; }
+.top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.page-title { margin: 0; font-size: 1.5rem; font-weight: 800; }
+.link-btn { text-decoration: none; }
+
+.forms-row { align-items: start; }
+.form-card { padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.form-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.doc-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.65rem;
+}
+
+.list-card { padding: 1.35rem; }
+.list-title { margin: 0 0 0.85rem; font-size: 1.1rem; font-weight: 700; }
+.docs-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.doc-row {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+  padding: 0.85rem; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.doc-identity { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.doc-avatar-img, .doc-avatar-fallback {
+  width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+}
+.doc-avatar-img { object-fit: cover; border: 1px solid color-mix(in srgb, var(--c-1) 45%, transparent); }
+.doc-avatar-fallback {
+  display: grid; place-items: center; font-weight: 800; font-size: 0.82rem; color: #051113;
+  background: linear-gradient(135deg, var(--c-1), var(--c-2));
+}
+.doc-name { font-weight: 700; }
+.doc-spec { color: var(--t-muted); font-size: 0.82rem; }
+.doc-meta { font-size: 0.78rem; color: var(--t-muted); }
+.doc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+.action-btn { font-size: 0.76rem; padding: 0.35rem 0.7rem; cursor: pointer; }
+.danger-btn { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+.danger-btn:hover:not(:disabled) { border-color: rgba(239, 68, 68, 0.7); background: rgba(239, 68, 68, 0.14); }
+.disabled-btn { opacity: 0.55; pointer-events: none; }
+.hidden-file { display: none; }

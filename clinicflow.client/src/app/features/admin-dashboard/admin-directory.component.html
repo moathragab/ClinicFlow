@@ -1,0 +1,90 @@
+<div class="page-stack">
+  <div class="top-bar">
+    <h1 class="grad-text page-title">{{ i18n.t('manageDirectory') }}</h1>
+    <a routerLink="/admin" class="ghost-btn link-btn">{{ i18n.t('adminTitle') }}</a>
+  </div>
+
+  <div class="grid-2 forms-row">
+    <div class="bento form-card">
+      <h2 class="form-title">{{ i18n.t('createSpecialty') }}</h2>
+      <input class="cf-input" dir="ltr" [(ngModel)]="specName" [placeholder]="i18n.t('specNameEn')" />
+      <input class="cf-input" [(ngModel)]="specNameAr" [placeholder]="i18n.t('specNameAr')" />
+      <input class="cf-input" dir="ltr" [(ngModel)]="specSlug" [placeholder]="i18n.t('specSlugLabel')" />
+      <button type="button" class="glow-btn" [disabled]="creatingSpecialty()" (click)="addSpecialty()">
+        {{ creatingSpecialty() ? i18n.t('loading') : i18n.t('createSpecialty') }}
+      </button>
+    </div>
+
+    <div class="bento form-card">
+      <h2 class="form-title">{{ i18n.t('createDoctor') }}</h2>
+      <div class="doc-form-grid">
+        <input class="cf-input" dir="ltr" [(ngModel)]="docFullName" [placeholder]="i18n.t('docNameEn')" />
+        <input class="cf-input" [(ngModel)]="docFullNameAr" [placeholder]="i18n.t('docNameAr')" />
+        <input class="cf-input" dir="ltr" type="email" [(ngModel)]="docEmail" [placeholder]="i18n.t('email')" />
+        <input class="cf-input" dir="ltr" type="password" [(ngModel)]="docPassword" [placeholder]="i18n.t('password')" />
+        <app-glass-select
+          [options]="specialtyOptions()"
+          [value]="docSpecialtyId || null"
+          [placeholder]="i18n.t('allSpecialties')"
+          (valueChange)="docSpecialtyId = $event ?? ''"
+        ></app-glass-select>
+        <input class="cf-input" dir="ltr" [(ngModel)]="docRoom" [placeholder]="i18n.t('docRoomLabel')" />
+        <app-glass-number
+          [value]="docFee"
+          [min]="0"
+          [step]="5"
+          [placeholder]="i18n.t('docFeeLabel')"
+          (valueChange)="docFee = $event ?? 0"
+        />
+      </div>
+      <input class="cf-input" dir="ltr" [(ngModel)]="docBio" [placeholder]="i18n.t('docBioEn')" />
+      <input class="cf-input" [(ngModel)]="docBioAr" [placeholder]="i18n.t('docBioAr')" />
+      <button type="button" class="glow-btn" [disabled]="creatingDoctor()" (click)="addDoctor()">
+        {{ creatingDoctor() ? i18n.t('loading') : i18n.t('createDoctor') }}
+      </button>
+    </div>
+  </div>
+
+  <div class="bento list-card">
+    <h2 class="list-title">{{ i18n.t('doctorsDirList') }}</h2>
+    <div class="docs-list">
+      @for (d of doctors(); track d.id) {
+        <div class="doc-row">
+          <div class="doc-identity">
+            @if (d.avatarUrl) {
+              <img [src]="assetUrl(d.avatarUrl)" [alt]="d.fullName" width="44" height="44" loading="lazy" decoding="async" class="doc-avatar-img" />
+            } @else {
+              <div class="doc-avatar-fallback">{{ d.fullName.replace('Dr. ', '').slice(0, 2).toUpperCase() }}</div>
+            }
+            <div>
+              <div class="doc-name">
+                {{ i18n.isArabic() ? d.fullNameAr : d.fullName }}
+                <span class="doc-spec">
+                  ({{ i18n.isArabic() ? d.specialtyNameAr : d.specialtyName }} · {{ i18n.formatRoom(d.roomNumber) }})
+                </span>
+              </div>
+              <div class="doc-meta">
+                {{ i18n.t('fee') }}: <span class="tabular-nums" dir="ltr">${{ d.consultationFee }}</span> ·
+                {{ i18n.t('colStatus') }}: {{ d.isActive ? i18n.t('activeStatus') : i18n.t('inactiveStatus') }}
+              </div>
+            </div>
+          </div>
+          <div class="doc-actions">
+            <label class="ghost-btn action-btn" [class.disabled-btn]="busyAvatarId() === d.id">
+              {{ d.avatarUrl ? i18n.t('changeAvatar') : i18n.t('uploadAvatar') }}
+              <input type="file" accept=".png,.jpg,.jpeg,.webp" (change)="uploadAvatar(d.id, $event)" [disabled]="busyAvatarId() === d.id" class="hidden-file" />
+            </label>
+            @if (d.avatarUrl) {
+              <button type="button" class="ghost-btn action-btn danger-btn" [disabled]="busyAvatarId() === d.id" (click)="deleteAvatar(d.id)">
+                {{ i18n.t('deleteAvatar') }}
+              </button>
+            }
+            <button type="button" class="ghost-btn action-btn" (click)="toggleActive(d.id)">
+              {{ d.isActive ? i18n.t('deactivateBtn') : i18n.t('activateBtn') }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,77 @@
+<div class="page-stack">
+  <div class="bento dir-head">
+    <div>
+      <h1 class="grad-text dir-title">{{ i18n.t('navDoctors') }}</h1>
+      <p class="dir-sub">
+        {{ i18n.isArabic() ? 'تصفح الأطباء المعتمدين والتخصصات المتاحة.' : 'Browse verified specialists, rooms, ratings, and consultation fees.' }}
+      </p>
+    </div>
+    <div class="dir-filters">
+      <input
+        class="cf-input filter-search"
+        type="search"
+        [placeholder]="i18n.t('searchDoctors')"
+        [ngModel]="search()"
+        (ngModelChange)="onSearchChange($event)"
+      />
+      <div class="filter-select">
+        <app-glass-select
+          [options]="specialtyOptions()"
+          [value]="specialtyId()"
+          [placeholder]="i18n.t('allSpecialties')"
+          (valueChange)="specialtyId.set($event); load()"
+        ></app-glass-select>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="grid-3">
+      <div class="skeleton skel-card"></div>
+      <div class="skeleton skel-card"></div>
+      <div class="skeleton skel-card"></div>
+    </div>
+  } @else if (doctors().length === 0) {
+    <div class="bento empty-card">
+      {{ i18n.isArabic() ? 'لا توجد نتائج مطابقة.' : 'No specialists found.' }}
+    </div>
+  } @else {
+    <div class="grid-3">
+      @for (doc of doctors(); track doc.id) {
+        <div class="bento doc-card">
+          <div>
+            <div class="doc-card-head">
+              <div class="doc-identity">
+                @if (doc.avatarUrl) {
+                  <img [src]="assetUrl(doc.avatarUrl)" [alt]="doc.fullName" width="48" height="48" loading="lazy" decoding="async" class="doc-avatar" />
+                } @else {
+                  <div class="doc-initials">{{ doc.fullName.replace('Dr. ', '').slice(0, 2).toUpperCase() }}</div>
+                }
+                <div>
+                  <div class="doc-name">{{ i18n.isArabic() ? doc.fullNameAr : doc.fullName }}</div>
+                  <div class="doc-spec">{{ i18n.isArabic() ? doc.specialtyNameAr : doc.specialtyName }}</div>
+                </div>
+              </div>
+              <span class="tabular-nums doc-rating">★ {{ doc.rating.toFixed(1) }}</span>
+            </div>
+
+            <p class="doc-bio">{{ i18n.isArabic() ? (doc.bioAr || doc.bio) : doc.bio }}</p>
+          </div>
+
+          <div class="doc-footer">
+            <div class="doc-room">
+              {{ i18n.formatRoom(doc.roomNumber) }} · <span class="tabular-nums doc-fee" dir="ltr">${{ doc.consultationFee }}</span>
+            </div>
+            @if (!auth.isDoctor() && !auth.isAdmin()) {
+              <button type="button" class="glow-btn book-btn" (click)="book(doc)">
+                {{ i18n.t('bookNow') }}
+              </button>
+            } @else {
+              <span class="tabular-nums doc-exp">{{ doc.yearsExperience }} {{ i18n.t('yearsExp') }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

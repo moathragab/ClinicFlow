@@ -1,0 +1,29 @@
+.sched-wrap { display: flex; flex-direction: column; gap: 1.25rem; max-width: 860px; margin: 0 auto; }
+.sched-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.sched-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.sched-doc-select { min-width: 240px; max-width: 100%; flex: 1 1 240px; }
+.sched-title { margin: 0; font-size: 1.5rem; font-weight: 800; }
+.link-btn { text-decoration: none; }
+.sched-card { padding: 1.4rem; }
+.skel-sched { height: 240px; }
+.days-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.day-row {
+  display: grid;
+  grid-template-columns: 130px 90px 1fr 1fr 90px;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.day-name { font-weight: 700; }
+.toggle-btn { padding: 0.35rem 0.65rem; font-size: 0.75rem; }
+.save-btn { margin-top: 1.15rem; }
+
+@media (max-width: 680px) {
+  .day-row { grid-template-columns: 1fr 1fr; }
+  .day-row > :last-child { grid-column: 1 / -1; }
+}

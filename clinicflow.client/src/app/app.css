@@ -1,0 +1,91 @@
+﻿:host {
+  display: block;
+}
+
+.cf-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #051113;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--c-1), var(--c-2), var(--c-w));
+}
+
+.cf-brand-text {
+  min-width: 0;
+}
+
+.cf-brand-name {
+  font-weight: 800;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.cf-brand-tag {
+  font-size: 0.72rem;
+  color: var(--t-muted);
+}
+
+.cf-topbar-btn {
+  padding: 0.48rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.cf-signin-btn {
+  text-decoration: none;
+  padding: 0.52rem 1.05rem;
+  font-size: 0.82rem;
+}
+
+.cf-user-pill {
+  padding: 0.35rem 0.75rem;
+  max-width: 220px;
+  overflow: hidden;
+}
+
+.cf-user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cf-user-role {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.cf-toast-stack {
+  position: fixed;
+  top: 18px;
+  inset-inline-end: 18px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(340px, calc(100vw - 36px));
+}
+
+.cf-toast-item {
+  width: 100%;
+  text-align: start;
+  color: var(--t-main);
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .cf-user-role {
+    display: none;
+  }
+  .cf-user-pill {
+    max-width: 140px;
+  }
+}

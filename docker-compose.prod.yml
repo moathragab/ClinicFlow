@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: clinicflow-prod-postgres
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=80"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clinicflow}
+      POSTGRES_USER: ${POSTGRES_USER:-clinicflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - clinicflow_prod_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-clinicflow} -d ${POSTGRES_DB:-clinicflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: clinicflow-prod-redis
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - clinicflow_prod_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  clinicflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clinicflow-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-clinicflow};Username=${POSTGRES_USER:-clinicflow};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env};Keepalive=30;Connection Idle Lifetime=60;Maximum Pool Size=25"
+      ConnectionStrings__Redis: "redis:6379,abortConnect=false,connectTimeout=1500,syncTimeout=1500"
+      Jwt__Issuer: ${JWT_ISSUER:-ClinicFlow}
+      Jwt__Audience: ${JWT_AUDIENCE:-ClinicFlow.Clients}
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set strong JWT_SIGNING_KEY (>=32 chars) in .env}
+      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:8080}
+      Auth__RequireSecureCookies: ${AUTH_REQUIRE_SECURE_COOKIES:-false}
+      Auth__CookieSameSite: ${AUTH_COOKIE_SAMESITE:-Lax}
+      HttpsRedirection__Enabled: ${HTTPS_REDIRECTION_ENABLED:-false}
+      Seed__EnableDemoData: ${SEED_DEMO_DATA:-true}
+      Hangfire__Enabled: ${HANGFIRE_ENABLED:-true}
+      Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Cloudinary__Url: ${CLOUDINARY_URL:-}
+    volumes:
+      - clinicflow_prod_private_uploads:/app/App_Data/uploads
+      - clinicflow_prod_public_uploads:/app/wwwroot/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  clinicflow_prod_pg_data:
+  clinicflow_prod_redis_data:
+  clinicflow_prod_private_uploads:
+  clinicflow_prod_public_uploads:

@@ -1,0 +1,324 @@
+<div class="page-stack">
+  @if (!confirmedDoctor() && portalDoctors().length > 1) {
+    <div class="bento picker-shell">
+      <div class="picker-head">
+        <div>
+          <h1 class="grad-text page-title">{{ i18n.t('chooseDoctorTitle') }}</h1>
+          <p class="picker-sub">{{ i18n.t('chooseDoctorSub') }}</p>
+        </div>
+        @if (pendingDoctor()) {
+          <button type="button" class="glow-btn continue-btn" (click)="confirmPortalDoctor(pendingDoctor())">
+            {{ i18n.t('continueAsDoctor') }} · {{ i18n.isArabic() ? pendingDoctor()!.fullNameAr : pendingDoctor()!.fullName }}
+          </button>
+        }
+      </div>
+
+      <input
+        class="cf-input picker-search"
+        type="text"
+        [ngModel]="pickerSearch()"
+        (ngModelChange)="pickerSearch.set($event)"
+        [placeholder]="i18n.t('searchDoctorPortal')"
+      />
+
+      <div class="picker-grid">
+        @for (doc of filteredPortalDoctors(); track doc.id) {
+          <button
+            type="button"
+            class="picker-card"
+            [class.selected]="pendingDoctor()?.id === doc.id"
+            (click)="chooseCandidate(doc)"
+            (dblclick)="confirmPortalDoctor(doc)"
+          >
+            <div class="picker-card-top">
+              <div class="picker-avatar">{{ (doc.fullName.replace('Dr. ', '')).slice(0, 2).toUpperCase() }}</div>
+              <div class="picker-meta-col">
+                <div class="picker-doc-name">{{ i18n.isArabic() ? doc.fullNameAr : doc.fullName }}</div>
+                <div class="picker-doc-spec">{{ i18n.isArabic() ? doc.specialtyNameAr : doc.specialtyName }}</div>
+              </div>
+            </div>
+            <div class="picker-card-foot">
+              <span>{{ i18n.formatRoom(doc.roomNumber) }}</span>
+              <span class="tabular-nums">★ {{ doc.rating.toFixed(1) }}</span>
+            </div>
+          </button>
+        }
+      </div>
+
+      @if (pendingDoctor()) {
+        <div class="picker-footer">
+          <button type="button" class="glow-btn continue-btn" (click)="confirmPortalDoctor(pendingDoctor())">
+            {{ i18n.t('continueAsDoctor') }} ({{ i18n.isArabic() ? pendingDoctor()!.fullNameAr : pendingDoctor()!.fullName }})
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="top-bar">
+      <div>
+        <h1 class="grad-text page-title">{{ i18n.t('doctorQueueTitle') }}</h1>
+        @if (activeDoctor()) {
+          <div class="active-doc-sub">
+            <span class="doc-badge">{{ i18n.t('activeDoctorLabel') }}</span>
+            <strong>{{ i18n.isArabic() ? activeDoctor()!.fullNameAr : activeDoctor()!.fullName }}</strong>
+            <span>· {{ i18n.isArabic() ? activeDoctor()!.specialtyNameAr : activeDoctor()!.specialtyName }} · {{ i18n.formatRoom(activeDoctor()!.roomNumber) }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="top-actions">
+        @if (portalDoctors().length > 1) {
+          <div class="quick-switch-wrap">
+            <app-glass-select
+              [options]="doctorSelectOptions()"
+              [value]="activeDoctor()?.id ?? ''"
+              (valueChange)="onQuickSwitchDoctor($event)"
+            />
+          </div>
+          <button type="button" class="ghost-btn" (click)="openDoctorSwitcher()">
+            {{ i18n.t('switchDoctor') }}
+          </button>
+        }
+        <a routerLink="/doctor/schedule" class="ghost-btn link-btn">{{ i18n.t('weeklySchedule') }}</a>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="bento kpi-card">
+        <div class="kpi-label">{{ i18n.isArabic() ? 'إجمالي القائمة' : 'Total Queue' }}</div>
+        <div class="tabular-nums kpi-val">{{ queue().length }}</div>
+      </div>
+      <div class="bento kpi-card">
+        <div class="kpi-label">{{ i18n.isArabic() ? 'تم الحضور' : 'Checked In' }}</div>
+        <div class="tabular-nums kpi-val accent-1">{{ checkedInCount() }}</div>
+      </div>
+      <div class="bento kpi-card">
+        <div class="kpi-label">{{ i18n.isArabic() ? 'مكتمل' : 'Completed' }}</div>
+        <div class="tabular-nums kpi-val accent-2">{{ completedCount() }}</div>
+      </div>
+      <div class="bento kpi-card">
+        <div class="kpi-label">{{ i18n.isArabic() ? 'بانتظار التأكيد' : 'Pending / Confirmed' }}</div>
+        <div class="tabular-nums kpi-val accent-w">{{ waitingCount() }}</div>
+      </div>
+    </div>
+
+    <div class="grid-2 split-row">
+      <div class="bento panel-card">
+        @if (loading()) {
+          <div class="skeleton skel-queue"></div>
+        } @else if (queue().length === 0) {
+          <div class="muted-msg">{{ i18n.isArabic() ? 'لا توجد مواعيد في قائمتك حالياً.' : 'No appointments in this doctor queue yet.' }}</div>
+        } @else {
+          <div class="stack-sm">
+            @for (a of queue(); track a.id) {
+              <div (click)="selectAppointment(a)" (keydown.enter)="selectAppointment(a)" (keydown.space)="$event.preventDefault(); selectAppointment(a)" tabindex="0" role="button" class="queue-item" [class.selected]="selected()?.id === a.id">
+                <div class="queue-top">
+                  <div>
+                    <span class="tabular-nums queue-code">{{ a.code }}</span>
+                    <span class="queue-patient">{{ a.patientName }}</span>
+                  </div>
+                  <span class="status-pill" [ngClass]="'status-' + a.status.toLowerCase()">{{ i18n.statusLabel(a.status) }}</span>
+                </div>
+                <div class="tabular-nums queue-meta">
+                  {{ i18n.formatDate(a.startAtUtc, 'datetime') }} · {{ a.reason || i18n.t('generalConsult') }}
+                </div>
+                <div class="queue-actions" (click)="$event.stopPropagation()">
+                  @if (a.status === 'Pending') {
+                    <button type="button" class="ghost-btn mini-btn" (click)="setStatus(a.id, 'Confirmed')">{{ i18n.t('confirmAction') }}</button>
+                  }
+                  @if (a.status === 'Confirmed' || a.status === 'Pending') {
+                    <button type="button" class="ghost-btn mini-btn" (click)="setStatus(a.id, 'CheckedIn')">{{ i18n.t('checkInAction') }}</button>
+                  }
+                  @if (a.status === 'CheckedIn' || a.status === 'Confirmed') {
+                    <button type="button" class="glow-btn mini-btn" (click)="setStatus(a.id, 'Completed')">{{ i18n.t('completeAction') }}</button>
+                  }
+                  @if (hasRecord(a.id)) {
+                    <button type="button" class="ghost-btn mini-btn rec-pill" (click)="selectAppointment(a)">
+                      {{ i18n.t('editRecordAction') }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div id="consult-panel" class="bento panel-card consult-box">
+        <div class="consult-head">
+          <h2 class="consult-title">{{ i18n.t('consultationForm') }}</h2>
+          @if (activeRecord()) {
+            <span class="status-pill status-checkedin">{{ i18n.t('editingRecordBadge') }}</span>
+          }
+        </div>
+
+        @if (!editingTarget()) {
+          <div class="muted-msg">
+            {{ i18n.isArabic() ? 'اختر موعداً من القائمة لكتابة أو تعديل التشخيص والوصفة.' : 'Select a patient from the queue to record or edit diagnosis and prescriptions.' }}
+          </div>
+        } @else {
+          <div class="active-patient-row">
+            <div class="active-patient">{{ editingTarget()!.code }} — {{ editingTarget()!.patientName }}</div>
+            @if (activeRecord(); as rec) {
+              <span class="tabular-nums record-ts">
+                {{ i18n.t('lastUpdated') }}: {{ (rec.updatedAtUtc || rec.createdAtUtc) | date:'MMM d, HH:mm' }}
+              </span>
+            }
+          </div>
+
+          @if (loadingRecord()) {
+            <div class="skeleton skel-queue"></div>
+          } @else {
+            <div class="grid-3">
+              <input class="cf-input" type="text" dir="ltr" [(ngModel)]="bloodPressure" (ngModelChange)="formDirty = true" [placeholder]="i18n.t('bpPlaceholder')" />
+              <app-glass-number
+                [value]="heartRateBpm"
+                [min]="25"
+                [max]="250"
+                [step]="1"
+                [placeholder]="i18n.t('hrPlaceholder')"
+                (valueChange)="heartRateBpm = $event; formDirty = true"
+              />
+              <app-glass-number
+                [value]="temperatureC"
+                [min]="30"
+                [max]="45"
+                [step]="0.1"
+                [placeholder]="i18n.t('tempPlaceholder')"
+                (valueChange)="temperatureC = $event; formDirty = true"
+              />
+            </div>
+
+            <input class="cf-input" type="text" [(ngModel)]="diagnosis" (ngModelChange)="formDirty = true" [placeholder]="i18n.t('diagnosis')" />
+            <textarea class="cf-textarea" rows="2" [(ngModel)]="clinicalNotes" (ngModelChange)="formDirty = true" [placeholder]="i18n.t('clinicalNotes')"></textarea>
+
+            <div>
+              <div class="rx-head">
+                <span class="rx-title">{{ i18n.t('prescriptions') }}</span>
+                <button type="button" class="ghost-btn add-rx-btn" (click)="addRx()">{{ i18n.t('addRx') }}</button>
+              </div>
+              @for (rx of prescriptions(); track $index) {
+                <div class="rx-grid">
+                  <input class="cf-input rx-input" [(ngModel)]="rx.medicationName" [placeholder]="i18n.t('medPlaceholder')" />
+                  <input class="cf-input rx-input" [(ngModel)]="rx.dosage" [placeholder]="i18n.t('dosagePlaceholder')" />
+                  <input class="cf-input rx-input" [(ngModel)]="rx.frequency" [placeholder]="i18n.t('freqPlaceholder')" />
+                  <app-glass-number
+                    [value]="rx.durationDays"
+                    [min]="1"
+                    [max]="365"
+                    [step]="1"
+                    [compact]="true"
+                    [placeholder]="i18n.t('daysPlaceholder')"
+                    (valueChange)="rx.durationDays = $event ?? 1"
+                  />
+                  <button
+                    type="button"
+                    class="ghost-btn rx-del-btn"
+                    [title]="i18n.t('removeRx')"
+                    [attr.aria-label]="i18n.t('removeRx')"
+                    (click)="removeRx($index)"
+                  >×</button>
+                </div>
+              }
+            </div>
+
+            <button type="button" class="glow-btn" [disabled]="savingRecord() || !diagnosis.trim()" (click)="saveRecord()">
+              {{ savingRecord() ? i18n.t('loading') : (lastSavedRecordId() ? i18n.t('updateRecord') : i18n.t('saveRecord')) }}
+            </button>
+
+            @if (lastSavedRecordId()) {
+              <div class="upload-box">
+                <div class="upload-label">{{ i18n.t('uploadAttachment') }}</div>
+                <label class="upload-trigger" [class.busy]="uploadingAttachment()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span>{{ uploadingAttachment() ? i18n.t('uploadingFile') : i18n.t('chooseImageBtn') }}</span>
+                  <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" (change)="onFileSelected($event)" [disabled]="uploadingAttachment()" hidden />
+                </label>
+                <div class="upload-hint">{{ i18n.t('uploadHint') }}</div>
+
+                @if (uploadedAttachments().length > 0) {
+                  <div class="uploaded-list">
+                    @for (att of uploadedAttachments(); track att.id) {
+                      <div class="uploaded-chip">
+                        <a [href]="assetUrl(att.url)" target="_blank" rel="noopener noreferrer" class="att-link">
+                          @if (isImageFile(att)) {
+                            <img [src]="assetUrl(att.url)" [alt]="att.fileName" width="24" height="24" loading="lazy" decoding="async" class="uploaded-thumb" />
+                          }
+                          <span>{{ att.fileName }}</span>
+                        </a>
+                        <button
+                          type="button"
+                          class="att-del-btn"
+                          [disabled]="deletingAttachmentId() === att.id"
+                          [title]="i18n.t('deleteAttachment')"
+                          [attr.aria-label]="i18n.t('deleteAttachment')"
+                          (click)="deleteAttachment(att)"
+                        >×</button>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          }
+        }
+      </div>
+    </div>
+
+    <div class="bento panel-card">
+      <div class="records-head">
+        <div>
+          <h2 class="consult-title">{{ i18n.t('savedRecordsTitle') }}</h2>
+          <div class="muted-msg">{{ records().length }} {{ i18n.isArabic() ? 'سجل محفوظ' : 'records saved' }}</div>
+        </div>
+        <input
+          class="cf-input records-search"
+          type="search"
+          [ngModel]="recordSearch()"
+          (ngModelChange)="recordSearch.set($event)"
+          [placeholder]="i18n.t('searchRecords')"
+        />
+      </div>
+
+      @if (filteredRecords().length === 0) {
+        <div class="muted-msg">{{ i18n.t('noSavedRecords') }}</div>
+      } @else {
+        <div class="records-grid">
+          @for (r of filteredRecords(); track r.id) {
+            <div class="record-item" [class.selected]="lastSavedRecordId() === r.id">
+              <div class="queue-top">
+                <div>
+                  <span class="tabular-nums queue-code">{{ r.appointmentCode }}</span>
+                  <span class="queue-patient">{{ r.patientName }}</span>
+                </div>
+                <span class="tabular-nums record-ts">{{ (r.updatedAtUtc || r.createdAtUtc) | date:'MMM d, HH:mm' }}</span>
+              </div>
+              <div class="record-diag">{{ r.diagnosis }}</div>
+              @if (r.clinicalNotes) {
+                <div class="record-notes-preview">{{ r.clinicalNotes }}</div>
+              }
+              <div class="record-foot">
+                <div class="record-pills">
+                  @if (r.bloodPressure) { <span class="rec-tag">{{ r.bloodPressure }}</span> }
+                  @if (r.prescriptions.length > 0) {
+                    <span class="rec-tag tabular-nums">{{ r.prescriptions.length }} {{ i18n.isArabic() ? 'أدوية' : 'Rx' }}</span>
+                  }
+                  @if (r.attachments.length > 0) {
+                    <span class="rec-tag tabular-nums">{{ r.attachments.length }} {{ i18n.isArabic() ? 'مرفقات' : 'Files' }}</span>
+                  }
+                </div>
+                <button type="button" class="ghost-btn mini-btn" (click)="editSavedRecord(r)">
+                  {{ i18n.t('editRecordAction') }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
