@@ -8,6 +8,7 @@ using ClinicFlow.Server.Modules.MedicalRecords.Contracts;
 using ClinicFlow.Server.Modules.MedicalRecords.Domain;
 using ClinicFlow.Server.Modules.MedicalRecords.Services;
 using ClinicFlow.Server.Modules.Notifications.Domain;
+using ClinicFlow.Server.Modules.Realtime;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -243,6 +244,7 @@ public static class MedicalRecordEndpoints
         UpsertMedicalRecordRequest request,
         ClaimsPrincipal principal,
         AppDbContext db,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         if (!TryGetUserId(principal, out var userId)) return Results.Unauthorized();
@@ -273,6 +275,7 @@ public static class MedicalRecordEndpoints
             .Include(r => r.Attachments)
             .FirstOrDefaultAsync(r => r.AppointmentId == appointment.Id, ct);
 
+        var isNew = existing is null;
         if (existing is null)
         {
             existing = MedicalRecord.Create(
@@ -329,6 +332,7 @@ public static class MedicalRecordEndpoints
             }
         }
 
+        var prevStatus = appointment.Status;
         // Auto-complete appointment if currently CheckedIn or Confirmed
         if (appointment.Status == AppointmentStatus.Confirmed)
         {
@@ -340,6 +344,11 @@ public static class MedicalRecordEndpoints
         }
 
         await db.SaveChangesAsync(ct);
+        await realtime.NotifyMedicalRecordChangedAsync(appointment.PatientId, appointment.DoctorId, existing.Id, isNew ? "created" : "updated", ct);
+        if (appointment.Status != prevStatus)
+        {
+            await realtime.NotifyAppointmentChangedAsync(appointment.PatientId, appointment.DoctorId, appointment.Id, appointment.Code, appointment.Status, ct);
+        }
 
         return Results.Ok(new MedicalRecordDto(
             existing.Id,
@@ -368,6 +377,7 @@ public static class MedicalRecordEndpoints
         ClaimsPrincipal principal,
         AppDbContext db,
         IFileStorageService storage,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         if (!TryGetUserId(principal, out var userId)) return Results.Unauthorized();
@@ -421,6 +431,7 @@ public static class MedicalRecordEndpoints
         }
 
         var publicUrl = ResolveAttachmentClientUrl(record.Id, attachment);
+        await realtime.NotifyMedicalRecordChangedAsync(record.PatientId, record.DoctorId, record.Id, "attachment-added", ct);
         return Results.Created($"/api/records/{record.Id}", new MedicalAttachmentDto(
             attachment.Id, attachment.FileName, attachment.ContentType,
             attachment.SizeBytes, publicUrl, attachment.StorageProvider, attachment.UploadedAtUtc));
@@ -432,6 +443,7 @@ public static class MedicalRecordEndpoints
         ClaimsPrincipal principal,
         AppDbContext db,
         IFileStorageService storage,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         if (!TryGetUserId(principal, out var userId)) return Results.Unauthorized();
@@ -456,6 +468,7 @@ public static class MedicalRecordEndpoints
         record.TouchUpdated();
         await db.SaveChangesAsync(ct);
         await storage.DeleteAsync(urlToDelete, providerToDelete, ct);
+        await realtime.NotifyMedicalRecordChangedAsync(record.PatientId, record.DoctorId, record.Id, "attachment-deleted", ct);
 
         return Results.Ok(new { id = attachmentId, recordId = record.Id });
     }

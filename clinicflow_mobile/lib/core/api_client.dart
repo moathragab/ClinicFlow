@@ -61,10 +61,50 @@ class ClinicApiClient {
         _http = httpClient ?? http.Client(),
         _tokens = tokenStorage ?? PlatformTokenStorage();
 
+  bool get supportsRealtime => _ownsHttpClient;
+
   void dispose() {
     if (_ownsHttpClient) {
       _http.close();
     }
+  }
+
+  Future<Uri?> buildSignalRWebSocketUri() async {
+    await _ensureDebugHostResolved();
+    final token = await _tokens.readAccessToken();
+    final headers = <String, String>{
+      'X-Client-Type': 'mobile',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final negotiateUri = Uri.parse('$baseUrl/hubs/clinic/negotiate?negotiateVersion=1');
+    String? connectionToken;
+    try {
+      final res = await _http.post(negotiateUri, headers: headers).timeout(const Duration(seconds: 5));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map<String, dynamic>) {
+          connectionToken = decoded['connectionToken']?.toString() ?? decoded['connectionId']?.toString();
+        }
+      }
+    } catch (_) {
+      return null;
+    }
+
+    final parsed = Uri.tryParse(baseUrl);
+    if (parsed == null) return null;
+    final wsScheme = parsed.scheme == 'https' ? 'wss' : 'ws';
+    final query = <String, String>{};
+    if (connectionToken != null && connectionToken.isNotEmpty) {
+      query['id'] = connectionToken;
+    }
+    if (token != null && token.isNotEmpty) {
+      query['access_token'] = token;
+    }
+    return parsed.replace(
+      scheme: wsScheme,
+      path: '${parsed.path.replaceAll(RegExp(r'/$'), '')}/hubs/clinic',
+      queryParameters: query.isEmpty ? null : query,
+    );
   }
 
   bool isSameOrigin(String url) {

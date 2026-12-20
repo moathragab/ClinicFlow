@@ -23,8 +23,8 @@ flowchart LR
     Redis[("Redis 7<br/>Directory & Pulse Cache")]
     Cloud["Cloudinary / Private Local Vault<br/>(Magic-Byte Validated)"]
 
-    Web -- "HttpOnly Cookies (SameSite=Lax)" --> Server
-    Mobile -- "Bearer JWT + Refresh Rotation" --> Server
+    Web -- "HttpOnly Cookies + SignalR" --> Server
+    Mobile -- "Bearer JWT + WebSockets" --> Server
     Server --> PG
     Server --> Redis
     Rec --> Cloud
@@ -37,6 +37,7 @@ flowchart LR
 
 - **Zero Double-Booking Concurrency Protection:** `SlotEngine` validates working days, slot alignment, and active overlap windows for both doctors and patients, backed by a PostgreSQL filtered unique index (`IX_Appointments_DoctorId_StartAtUtc`) returning `409 Conflict` under concurrent race conditions.
 - **Live Pulse & Slot Engine (`GET /api/directory/pulse`):** Computes real-time clinic availability percentage, active specialists, open vs. booked slots across active schedules, and Redis-cached load telemetry powering the animated ECG pulse on Web and Mobile.
+- **Real-Time SignalR Sync (`/hubs/clinic`):** Role-isolated WebSocket hub (`ClinicHub`) pushing live queue, appointment status, QR check-in, medical record, directory, and pulse updates instantaneously across Angular Web and Flutter (Android & Web).
 - **Dual Authentication & Refresh Token Rotation:**
   - **Web (`Angular`):** `HttpOnly`, `Secure`, `SameSite=Lax` cookies with automatic single-flight `401` refresh and SWR cache isolation across sessions.
   - **Mobile (`Flutter`):** `Bearer` JWT + 48-byte CSPRNG refresh token rotation (`SHA-256` hashed in DB), atomic reuse detection, server-side revocation on logout, and `flutter_secure_storage` on Android.

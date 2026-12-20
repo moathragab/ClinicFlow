@@ -4,6 +4,7 @@ import 'api_client.dart';
 import 'google_auth.dart';
 import 'i18n.dart';
 import 'models.dart';
+import 'realtime_client.dart';
 
 class ClinicAppState extends ChangeNotifier {
   static const _langKey = 'clinicflow_mobile_lang';
@@ -14,11 +15,13 @@ class ClinicAppState extends ChangeNotifier {
   );
 
   final ClinicApiClient api;
+  late final ClinicRealtimeClient _realtime;
 
   bool isArabic = false;
   AuthUser? user;
   bool initialized = false;
   String? googleClientId = defaultGoogleWebClientId;
+  int realtimeVersion = 0;
 
   bool loadingDirectory = false;
   String? directoryError;
@@ -33,6 +36,38 @@ class ClinicAppState extends ChangeNotifier {
 
   ClinicAppState({ClinicApiClient? apiClient}) : api = apiClient ?? ClinicApiClient() {
     api.onSessionExpired = _handleSessionExpired;
+    _realtime = ClinicRealtimeClient(
+      api: api,
+      onPulseChanged: () => _handleRealtimePulse(),
+      onAppointmentUpdated: () => _handleRealtimeAppointment(),
+      onMedicalRecordUpdated: () => loadPatientData(),
+      onNotificationReceived: () => loadPatientData(),
+      onDirectoryChanged: () => _handleRealtimeDirectory(),
+    );
+  }
+
+  Future<void> _handleRealtimePulse() async {
+    final p = await api.getClinicPulse();
+    if (p != null) pulse = p;
+    realtimeVersion++;
+    notifyListeners();
+  }
+
+  Future<void> _handleRealtimeAppointment() async {
+    await Future.wait([
+      if (user != null) loadPatientData(),
+      api.getClinicPulse().then((p) {
+        if (p != null) pulse = p;
+      }),
+    ]);
+    realtimeVersion++;
+    notifyListeners();
+  }
+
+  Future<void> _handleRealtimeDirectory() async {
+    await loadDirectory();
+    realtimeVersion++;
+    notifyListeners();
   }
 
   void _handleSessionExpired() {
@@ -42,10 +77,12 @@ class ClinicAppState extends ChangeNotifier {
     records = [];
     notifications = [];
     notifyListeners();
+    _realtime.startOrReconnect();
   }
 
   @override
   void dispose() {
+    _realtime.dispose();
     api.dispose();
     super.dispose();
   }
@@ -77,6 +114,7 @@ class ClinicAppState extends ChangeNotifier {
     if (user != null) {
       await loadPatientData();
     }
+    _realtime.startOrReconnect();
   }
 
   Future<void> updateServerUrl(String url) async {
@@ -114,6 +152,7 @@ class ClinicAppState extends ChangeNotifier {
       googleClientId = serverGoogleId;
       notifyListeners();
     }
+    _realtime.startOrReconnect();
   }
 
   Future<void> toggleLanguage() async {
@@ -178,18 +217,21 @@ class ClinicAppState extends ChangeNotifier {
   Future<void> login(String email, String password) async {
     user = await api.login(email, password);
     notifyListeners();
+    _realtime.startOrReconnect();
     await loadPatientData();
   }
 
   Future<void> register(String email, String fullName, String password) async {
     user = await api.register(email, fullName, password);
     notifyListeners();
+    _realtime.startOrReconnect();
     await loadPatientData();
   }
 
   Future<void> loginWithGoogleToken(String idToken) async {
     user = await api.googleLogin(idToken);
     notifyListeners();
+    _realtime.startOrReconnect();
     await loadPatientData();
   }
 
@@ -201,6 +243,7 @@ class ClinicAppState extends ChangeNotifier {
     records = [];
     notifications = [];
     notifyListeners();
+    _realtime.startOrReconnect();
   }
 
   Future<AppointmentItem> bookAppointment(String doctorId, String startAtUtc, String? reason) async {

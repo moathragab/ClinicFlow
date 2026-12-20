@@ -9,6 +9,7 @@ using ClinicFlow.Server.Modules.Appointments.Services;
 using ClinicFlow.Server.Modules.Directory.Api;
 using ClinicFlow.Server.Modules.Identity.Domain;
 using ClinicFlow.Server.Modules.Notifications.Domain;
+using ClinicFlow.Server.Modules.Realtime;
 using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -175,6 +176,7 @@ public static class AppointmentEndpoints
         ClaimsPrincipal principal,
         AppDbContext db,
         RedisCacheHelper cache,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         if (!TryGetUserId(principal, out var patientId)) return Results.Unauthorized();
@@ -268,6 +270,7 @@ public static class AppointmentEndpoints
         }
 
         var patient = await db.Users.AsNoTracking().FirstAsync(u => u.Id == patientId, ct);
+        await realtime.NotifyAppointmentChangedAsync(patientId, doctor.Id, appointment.Id, appointment.Code, appointment.Status, ct);
 
         return Results.Created($"/api/appointments/{appointment.Id}", new AppointmentDto(
             appointment.Id, appointment.Code, patient.Id, patient.FullName, patient.Email,
@@ -283,6 +286,7 @@ public static class AppointmentEndpoints
         ClaimsPrincipal principal,
         AppDbContext db,
         RedisCacheHelper cache,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         if (!TryGetUserId(principal, out var userId)) return Results.Unauthorized();
@@ -327,12 +331,15 @@ public static class AppointmentEndpoints
         }
         await db.SaveChangesAsync(ct);
         await cache.RemoveAsync(DirectoryEndpoints.PulseCacheKey, ct);
+        await realtime.NotifyAppointmentChangedAsync(appointment.PatientId, appointment.DoctorId, appointment.Id, appointment.Code, appointment.Status, ct);
         return Results.Ok(new { appointment.Id, appointment.Code, appointment.Status });
     }
 
     private static async Task<IResult> CheckInByCode(
         string code,
         AppDbContext db,
+        RedisCacheHelper cache,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         var raw = Uri.UnescapeDataString(code).Trim();
@@ -369,6 +376,8 @@ public static class AppointmentEndpoints
                     BodyAr = $"تم تسجيل حضورك للموعد {appointment.Code}."
                 }));
             await db.SaveChangesAsync(ct);
+            await cache.RemoveAsync(DirectoryEndpoints.PulseCacheKey, ct);
+            await realtime.NotifyAppointmentChangedAsync(appointment.PatientId, appointment.DoctorId, appointment.Id, appointment.Code, appointment.Status, ct);
         }
 
         return Results.Ok(new { appointment.Id, appointment.Code, appointment.Status });

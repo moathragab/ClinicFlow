@@ -1,12 +1,16 @@
 using System.Text.Json;
 using ClinicFlow.Server.Common.Data;
 using ClinicFlow.Server.Modules.Notifications.Domain;
+using ClinicFlow.Server.Modules.Realtime;
 using Hangfire;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicFlow.Server.Modules.Notifications.Services;
 
-public sealed class OutboxProcessorJob(AppDbContext db, ILogger<OutboxProcessorJob> logger)
+public sealed class OutboxProcessorJob(
+    AppDbContext db,
+    IClinicRealtimeNotifier realtime,
+    ILogger<OutboxProcessorJob> logger)
 {
     private sealed record NotificationPayload(Guid UserId, string Title, string TitleAr, string Body, string BodyAr);
 
@@ -50,6 +54,7 @@ public sealed class OutboxProcessorJob(AppDbContext db, ILogger<OutboxProcessorJ
                 .ToListAsync(ct))
                 .ToHashSet();
 
+        var notifiedTargets = new List<(Guid UserId, string EventType)>();
         foreach (var (msg, payload) in parsed)
         {
             if (payload is not null && payload.UserId != Guid.Empty)
@@ -68,6 +73,7 @@ public sealed class OutboxProcessorJob(AppDbContext db, ILogger<OutboxProcessorJ
                     payload.TitleAr,
                     payload.Body,
                     payload.BodyAr));
+                notifiedTargets.Add((payload.UserId, msg.EventType));
             }
             msg.MarkProcessed();
         }
@@ -75,6 +81,10 @@ public sealed class OutboxProcessorJob(AppDbContext db, ILogger<OutboxProcessorJ
         try
         {
             await db.SaveChangesAsync(ct);
+            foreach (var (uid, eventType) in notifiedTargets.Distinct())
+            {
+                await realtime.NotifyNotificationAsync(uid, eventType, ct);
+            }
         }
         catch (DbUpdateException ex)
         {
@@ -99,6 +109,10 @@ public sealed class OutboxProcessorJob(AppDbContext db, ILogger<OutboxProcessorJ
                     }
                     row.MarkProcessed();
                     await db.SaveChangesAsync(ct);
+                    if (payload is not null && payload.UserId != Guid.Empty)
+                    {
+                        await realtime.NotifyNotificationAsync(payload.UserId, row.EventType, ct);
+                    }
                 }
                 catch (Exception rowEx)
                 {

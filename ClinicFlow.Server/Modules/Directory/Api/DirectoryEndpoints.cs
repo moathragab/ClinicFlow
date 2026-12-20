@@ -8,6 +8,7 @@ using ClinicFlow.Server.Modules.Directory.Contracts;
 using ClinicFlow.Server.Modules.Directory.Domain;
 using ClinicFlow.Server.Modules.Identity.Domain;
 using ClinicFlow.Server.Modules.MedicalRecords.Services;
+using ClinicFlow.Server.Modules.Realtime;
 using Dapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -322,6 +323,7 @@ public static class DirectoryEndpoints
         CreateSpecialtyRequest request,
         AppDbContext db,
         RedisCacheHelper cache,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         var slug = request.Slug.Trim().ToLowerInvariant();
@@ -342,6 +344,7 @@ public static class DirectoryEndpoints
         }
         await cache.RemoveAsync(SpecialtiesCacheKey, ct);
         await cache.RemoveAsync(PulseCacheKey, ct);
+        await realtime.NotifyDirectoryChangedAsync(null, ct);
 
         return Results.Created($"/api/directory/specialties/{specialty.Id}",
             new SpecialtyDto(specialty.Id, specialty.Name, specialty.NameAr, specialty.Slug, 0));
@@ -352,6 +355,7 @@ public static class DirectoryEndpoints
         AppDbContext db,
         IPasswordHasher<User> hasher,
         RedisCacheHelper cache,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         var email = request.Email.Trim().ToLowerInvariant();
@@ -395,6 +399,7 @@ public static class DirectoryEndpoints
         await cache.RemoveAsync(DoctorsCacheKey, ct);
         await cache.RemoveAsync(SpecialtiesCacheKey, ct);
         await cache.RemoveAsync(PulseCacheKey, ct);
+        await realtime.NotifyDirectoryChangedAsync(doctor.Id, ct);
 
         return Results.Created($"/api/directory/doctors/{doctor.Id}", new DoctorDto(
             doctor.Id, doctor.UserId, specialty.Id, specialty.Name, specialty.NameAr,
@@ -407,6 +412,7 @@ public static class DirectoryEndpoints
         Guid id,
         AppDbContext db,
         RedisCacheHelper cache,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         var doctor = await db.Doctors.FirstOrDefaultAsync(d => d.Id == id, ct);
@@ -417,6 +423,7 @@ public static class DirectoryEndpoints
         await cache.RemoveAsync(DoctorsCacheKey, ct);
         await cache.RemoveAsync(SpecialtiesCacheKey, ct);
         await cache.RemoveAsync(PulseCacheKey, ct);
+        await realtime.NotifyDirectoryChangedAsync(doctor.Id, ct);
 
         return Results.Ok(new { doctor.Id, doctor.IsActive });
     }
@@ -427,6 +434,7 @@ public static class DirectoryEndpoints
         AppDbContext db,
         IFileStorageService storage,
         RedisCacheHelper cache,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         var doctor = await db.Doctors.FirstOrDefaultAsync(d => d.Id == id, ct);
@@ -452,6 +460,7 @@ public static class DirectoryEndpoints
         }
         await storage.DeleteAsync(oldAvatar, null, ct);
         await cache.RemoveAsync(DoctorsCacheKey, ct);
+        await realtime.NotifyDirectoryChangedAsync(doctor.Id, ct);
 
         return Results.Ok(new { doctor.Id, doctor.AvatarUrl, uploaded.Provider });
     }
@@ -461,6 +470,7 @@ public static class DirectoryEndpoints
         AppDbContext db,
         IFileStorageService storage,
         RedisCacheHelper cache,
+        IClinicRealtimeNotifier realtime,
         CancellationToken ct)
     {
         var doctor = await db.Doctors.FirstOrDefaultAsync(d => d.Id == id, ct);
@@ -471,6 +481,7 @@ public static class DirectoryEndpoints
         await db.SaveChangesAsync(ct);
         await storage.DeleteAsync(oldAvatar, null, ct);
         await cache.RemoveAsync(DoctorsCacheKey, ct);
+        await realtime.NotifyDirectoryChangedAsync(doctor.Id, ct);
 
         return Results.Ok(new { doctor.Id, doctor.AvatarUrl });
     }
@@ -480,6 +491,7 @@ public static class DirectoryEndpoints
         UpdateScheduleRequest request,
         AppDbContext db,
         RedisCacheHelper cache,
+        IClinicRealtimeNotifier realtime,
         ClaimsPrincipal principal,
         CancellationToken ct)
     {
@@ -513,6 +525,7 @@ public static class DirectoryEndpoints
 
         await db.SaveChangesAsync(ct);
         await cache.RemoveAsync(PulseCacheKey, ct);
+        await realtime.NotifyDirectoryChangedAsync(doctor.Id, ct);
         var updated = doctor.Schedules
             .OrderBy(s => s.DayOfWeek)
             .Select(s => new DoctorScheduleDto(

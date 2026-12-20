@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -7,6 +8,7 @@ import { Appointment, ClinicPulse, Doctor, Specialty, TimeSlot } from '../../cor
 import { AuthService } from '../../core/services/auth.service';
 import { ClinicApiService } from '../../core/services/clinic-api.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { RealtimeService } from '../../core/services/realtime.service';
 import { ToastService } from '../../core/services/toast.service';
 import { GlassDatePickerComponent } from '../../shared/glass-date-picker.component';
 import { QrMatrixComponent } from '../../shared/qr-matrix.component';
@@ -23,6 +25,8 @@ export class PatientHomeComponent implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
   private readonly api = inject(ClinicApiService);
   private readonly toast = inject(ToastService);
+  private readonly realtime = inject(RealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -111,6 +115,24 @@ export class PatientHomeComponent implements OnInit, OnDestroy {
     });
     this.loadPulse();
     this.loadDoctors();
+
+    this.realtime.pulseChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((ev) => {
+        this.loadPulse();
+        const doc = this.selectedDoctor();
+        if (doc && (!ev.doctorId || ev.doctorId === doc.id)) {
+          this.loadSlots(true);
+        }
+      });
+
+    this.realtime.directoryChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.api.getSpecialties().subscribe({ next: (list) => this.specialties.set(list), error: () => {} });
+        this.loadDoctors();
+        this.loadPulse();
+      });
   }
 
   ngOnDestroy(): void {
@@ -188,22 +210,27 @@ export class PatientHomeComponent implements OnInit, OnDestroy {
     this.loadSlots();
   }
 
-  loadSlots(): void {
+  loadSlots(silent = false): void {
     const doc = this.selectedDoctor();
     if (!doc) return;
     const reqId = ++this.slotsReqId;
-    this.loadingSlots.set(true);
+    if (!silent) this.loadingSlots.set(true);
     this.api.getSlots(doc.id, this.selectedDate()).subscribe({
       next: (items) => {
         if (reqId !== this.slotsReqId) return;
         this.slots.set(items);
+        if (this.selectedSlot() && !items.some((s) => s.startAtUtc === this.selectedSlot()?.startAtUtc && s.isAvailable)) {
+          this.selectedSlot.set(null);
+        }
         this.loadingSlots.set(false);
       },
       error: () => {
         if (reqId !== this.slotsReqId) return;
-        this.slots.set([]);
         this.loadingSlots.set(false);
-        this.toast.show(this.i18n.isArabic() ? 'تعذر تحميل الأوقات المتاحة.' : 'Could not load available slots.', 'error');
+        if (!silent) {
+          this.slots.set([]);
+          this.toast.show(this.i18n.isArabic() ? 'تعذر تحميل الأوقات المتاحة.' : 'Could not load available slots.', 'error');
+        }
       }
     });
   }

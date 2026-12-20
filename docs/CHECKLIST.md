@@ -11,7 +11,8 @@ This checklist ensures every stage of **ClinicFlow** (`Server`, `Angular Web`, `
 - [x] **Concurrency & Domain Integrity:** `SlotEngine` + filtered unique index preventing double-booking (`409 Conflict`).
 - [x] **Security Hardening:** `FluentValidation` + `ValidationFilter<T>`, `Rate Limiting` on auth endpoints (`30 req/min`), `Security Headers` (`nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`), production `CORS` & `Jwt:SigningKey` guard, `IDOR` protection + audit logging on `MedicalRecords`.
 - [x] **Background Jobs & Cloud Storage:** `Transactional Outbox` + `Hangfire` on PostgreSQL, `Cloudinary` upload service with safe local fallback.
-- [x] **Build & Tests:** `0 Warning(s), 0 Error(s)` and `ClinicFlow.Tests` (`6 / 6 passed`).
+- [x] **Real-Time SignalR (`/hubs/clinic`):** Role-isolated `ClinicHub` + `ClinicRealtimeNotifier` broadcasting live pulse, slot, queue, QR check-in, medical record, and outbox notification updates over WebSockets.
+- [x] **Build & Tests:** `0 Warning(s), 0 Error(s)` and `ClinicFlow.Tests` (`7 / 7 passed`).
 - [x] **Performance & Cloud Hardening:** Brotli/Gzip HTTPS compression, composite DB indexes (`AddQueueCheckInAndOutboxIndexes`), `DATABASE_URL`/`REDIS_URL`/`PORT` cloud normalization, authenticated private Cloudinary attachments + remote deletion, configurable `Auth:CookieSameSite`, daily expired-token/outbox cleanup job, and bounded app/Hangfire pools.
 
 ---
@@ -32,6 +33,7 @@ This checklist ensures every stage of **ClinicFlow** (`Server`, `Angular Web`, `
   - Doctor: `05 Queue & Consultation` (vitals, diagnosis, prescriptions, Cloudinary attachment upload), `06 Weekly Schedule`.
   - Admin: `07 Analytics & QR Check-In`, `08 Manage Doctors & Specialties` (create specialty, create doctor, toggle active, upload avatar).
   - Proper **Loading**, **Empty**, and **Error** states + toast notifications on every view.
+- [x] **Real-Time SignalR Sync:** `RealtimeService` (`@microsoft/signalr`) + `/hubs` WebSocket proxy with automatic SWR cache invalidation and role-aware reconnection across Patient, Doctor, and Admin views.
 - [x] **Verification:** `ng test` (Vitest) passing and `ng build` (`production`) succeeding with `0` errors.
 
 ---

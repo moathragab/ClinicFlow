@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { resolveAssetUrl } from '../../core/api-config';
 import { Appointment, MedicalAttachment, MedicalRecord, NotificationItem } from '../../core/models/api.models';
 import { ClinicApiService } from '../../core/services/clinic-api.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { RealtimeService } from '../../core/services/realtime.service';
 import { ToastService } from '../../core/services/toast.service';
 import { QrMatrixComponent } from '../../shared/qr-matrix.component';
 
@@ -19,6 +21,8 @@ export class PatientVaultComponent implements OnInit {
   readonly i18n = inject(I18nService);
   private readonly api = inject(ClinicApiService);
   private readonly toast = inject(ToastService);
+  private readonly realtime = inject(RealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly loading = signal(true);
   readonly busyCancelId = signal<string | null>(null);
@@ -30,6 +34,34 @@ export class PatientVaultComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadAll();
+
+    this.realtime.appointmentsChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadAll(true);
+      });
+
+    this.realtime.recordsChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.api.getMyRecords().subscribe({
+          next: (list) => {
+            this.records.set(list);
+            const active = this.activeRecord();
+            if (active) {
+              const updated = list.find((r) => r.id === active.id);
+              if (updated) this.activeRecord.set(updated);
+            }
+          },
+          error: () => {}
+        });
+      });
+
+    this.realtime.notificationsChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.api.getMyNotifications().subscribe({ next: (list) => this.notifications.set(list), error: () => {} });
+      });
   }
 
   @HostListener('document:keydown.escape')
@@ -41,8 +73,8 @@ export class PatientVaultComponent implements OnInit {
     }
   }
 
-  loadAll(): void {
-    this.loading.set(true);
+  loadAll(silent = false): void {
+    if (!silent) this.loading.set(true);
     this.api.getMyAppointments().subscribe({
       next: (list) => {
         this.appointments.set(list);
@@ -50,12 +82,25 @@ export class PatientVaultComponent implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        this.toast.show(this.i18n.isArabic() ? 'تعذر تحميل المواعيد.' : 'Could not load appointments.', 'error');
+        if (!silent) {
+          this.toast.show(this.i18n.isArabic() ? 'تعذر تحميل المواعيد.' : 'Could not load appointments.', 'error');
+        }
       }
     });
     this.api.getMyRecords().subscribe({
-      next: (list) => this.records.set(list),
-      error: () => this.toast.show(this.i18n.isArabic() ? 'تعذر تحميل السجلات الطبية.' : 'Could not load medical records.', 'error')
+      next: (list) => {
+        this.records.set(list);
+        const active = this.activeRecord();
+        if (active) {
+          const updated = list.find((r) => r.id === active.id);
+          if (updated) this.activeRecord.set(updated);
+        }
+      },
+      error: () => {
+        if (!silent) {
+          this.toast.show(this.i18n.isArabic() ? 'تعذر تحميل السجلات الطبية.' : 'Could not load medical records.', 'error');
+        }
+      }
     });
     this.api.getMyNotifications().subscribe({ next: (list) => this.notifications.set(list), error: () => {} });
   }

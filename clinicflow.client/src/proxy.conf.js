@@ -11,6 +11,14 @@ const PROXY_CONFIG = [
     ],
     target,
     secure: false
+  },
+  {
+    context: [
+      "/hubs"
+    ],
+    target,
+    secure: false,
+    ws: true
   }
 ];
 

@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { resolveAssetUrl } from '../../core/api-config';
 import { Appointment, Doctor, MedicalAttachment, MedicalRecord, PrescriptionInput } from '../../core/models/api.models';
 import { ClinicApiService } from '../../core/services/clinic-api.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { RealtimeService } from '../../core/services/realtime.service';
 import { ToastService } from '../../core/services/toast.service';
 import { GlassNumberComponent } from '../../shared/glass-number.component';
 import { GlassSelectComponent, GlassSelectOption } from '../../shared/glass-select.component';
@@ -22,6 +24,8 @@ export class DoctorQueueComponent implements OnInit {
   readonly i18n = inject(I18nService);
   private readonly api = inject(ClinicApiService);
   private readonly toast = inject(ToastService);
+  private readonly realtime = inject(RealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly loading = signal(true);
   readonly loadingRecord = signal(false);
@@ -108,6 +112,24 @@ export class DoctorQueueComponent implements OnInit {
   readonly waitingCount = computed(() => this.queue().filter((a) => a.status === 'Pending' || a.status === 'Confirmed').length);
 
   ngOnInit(): void {
+    this.realtime.appointmentsChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((ev) => {
+        if (!this.confirmedDoctor()) return;
+        const activeId = this.activeDoctor()?.id;
+        if (activeId && ev.doctorId && ev.doctorId !== activeId) return;
+        this.loadQueue(true);
+      });
+
+    this.realtime.recordsChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((ev) => {
+        if (!this.confirmedDoctor()) return;
+        const activeId = this.activeDoctor()?.id;
+        if (activeId && ev.doctorId && ev.doctorId !== activeId) return;
+        this.loadRecords(activeId);
+      });
+
     this.api.getDoctorPortalDoctors().subscribe({
       next: (docs) => {
         this.portalDoctors.set(docs);
@@ -166,8 +188,8 @@ export class DoctorQueueComponent implements OnInit {
     this.confirmedDoctor.set(false);
   }
 
-  loadQueue(): void {
-    this.loading.set(true);
+  loadQueue(silent = false): void {
+    if (!silent) this.loading.set(true);
     const doctorId = this.activeDoctor()?.id;
     this.loadRecords(doctorId);
     this.api.getDoctorQueue(doctorId).subscribe({
@@ -180,7 +202,7 @@ export class DoctorQueueComponent implements OnInit {
           const refreshed = list.find((a) => a.id === currentSelected.id) ?? null;
           if (refreshed) {
             this.selected.set(refreshed);
-          } else {
+          } else if (!this.formDirty) {
             this.selected.set(null);
             this.resetRecordForm();
           }
@@ -191,7 +213,9 @@ export class DoctorQueueComponent implements OnInit {
       error: () => {
         if (this.activeDoctor()?.id !== doctorId) return;
         this.loading.set(false);
-        this.toast.show(this.i18n.isArabic() ? 'تعذر تحميل قائمة المواعيد.' : 'Could not load doctor queue.', 'error');
+        if (!silent) {
+          this.toast.show(this.i18n.isArabic() ? 'تعذر تحميل قائمة المواعيد.' : 'Could not load doctor queue.', 'error');
+        }
       }
     });
   }

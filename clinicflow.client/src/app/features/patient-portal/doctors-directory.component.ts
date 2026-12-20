@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { resolveAssetUrl } from '../../core/api-config';
@@ -7,6 +8,7 @@ import { Doctor, Specialty } from '../../core/models/api.models';
 import { ClinicApiService } from '../../core/services/clinic-api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { RealtimeService } from '../../core/services/realtime.service';
 import { GlassSelectComponent, GlassSelectOption } from '../../shared/glass-select.component';
 
 @Component({
@@ -21,6 +23,8 @@ export class DoctorsDirectoryComponent implements OnInit, OnDestroy {
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthService);
   private readonly api = inject(ClinicApiService);
+  private readonly realtime = inject(RealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
 
   readonly specialties = signal<Specialty[]>([]);
@@ -42,6 +46,13 @@ export class DoctorsDirectoryComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.api.getSpecialties().subscribe({ next: (s) => this.specialties.set(s), error: () => {} });
     this.load();
+
+    this.realtime.directoryChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.api.getSpecialties().subscribe({ next: (s) => this.specialties.set(s), error: () => {} });
+        this.load();
+      });
   }
 
   ngOnDestroy(): void {

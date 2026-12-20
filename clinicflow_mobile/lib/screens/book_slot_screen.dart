@@ -35,6 +35,7 @@ class _BookSlotScreenState extends State<BookSlotScreen> {
   final _reasonCtrl = TextEditingController();
   Timer? _debounce;
   int _slotsReqId = 0;
+  int _lastRealtimeVersion = 0;
 
   DateTime get _today => DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
   DateTime get _tomorrow => _today.add(const Duration(days: 1));
@@ -50,6 +51,7 @@ class _BookSlotScreenState extends State<BookSlotScreen> {
   void initState() {
     super.initState();
     _selectedDate = _nextWorkday;
+    _lastRealtimeVersion = widget.state.realtimeVersion;
     _applyInitialSelection();
   }
 
@@ -60,6 +62,9 @@ class _BookSlotScreenState extends State<BookSlotScreen> {
       _applyInitialSelection();
     } else if (_selectedDoctor == null && widget.state.doctors.isNotEmpty) {
       _applyInitialSelection();
+    } else if (widget.state.realtimeVersion != _lastRealtimeVersion) {
+      _lastRealtimeVersion = widget.state.realtimeVersion;
+      _loadSlots(silent: true);
     }
   }
 
@@ -134,22 +139,31 @@ class _BookSlotScreenState extends State<BookSlotScreen> {
     _syncSelectedDoctorAfterFilter();
   }
 
-  Future<void> _loadSlots() async {
+  Future<void> _loadSlots({bool silent = false}) async {
     final doc = _selectedDoctor;
     if (doc == null) return;
     final reqId = ++_slotsReqId;
-    setState(() {
-      _loadingSlots = true;
-      _selectedSlot = null;
-    });
+    if (!silent) {
+      setState(() {
+        _loadingSlots = true;
+        _selectedSlot = null;
+      });
+    }
     try {
       final dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
       final list = await widget.state.api.getSlots(doc.id, dateStr);
-      if (mounted && reqId == _slotsReqId) setState(() => _slots = list);
+      if (mounted && reqId == _slotsReqId) {
+        setState(() {
+          _slots = list;
+          if (_selectedSlot != null && !list.any((s) => s.startAtUtc == _selectedSlot!.startAtUtc && s.isAvailable)) {
+            _selectedSlot = null;
+          }
+        });
+      }
     } catch (_) {
-      if (mounted && reqId == _slotsReqId) setState(() => _slots = []);
+      if (mounted && reqId == _slotsReqId && !silent) setState(() => _slots = []);
     } finally {
-      if (mounted && reqId == _slotsReqId) setState(() => _loadingSlots = false);
+      if (mounted && reqId == _slotsReqId && !silent) setState(() => _loadingSlots = false);
     }
   }
 

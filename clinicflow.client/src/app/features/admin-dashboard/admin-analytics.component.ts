@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AdminAnalytics, Appointment, HealthStatus } from '../../core/models/api.models';
 import { ClinicApiService } from '../../core/services/clinic-api.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { RealtimeService } from '../../core/services/realtime.service';
 import { ToastService } from '../../core/services/toast.service';
 
 @Component({
@@ -18,6 +20,8 @@ export class AdminAnalyticsComponent implements OnInit, OnDestroy {
   readonly i18n = inject(I18nService);
   private readonly api = inject(ClinicApiService);
   private readonly toast = inject(ToastService);
+  private readonly realtime = inject(RealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly analytics = signal<AdminAnalytics | null>(null);
   readonly health = signal<HealthStatus | null>(null);
@@ -35,6 +39,14 @@ export class AdminAnalyticsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadDashboard();
+
+    this.realtime.appointmentsChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadDashboard());
+
+    this.realtime.directoryChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadDashboard());
   }
 
   ngOnDestroy(): void {

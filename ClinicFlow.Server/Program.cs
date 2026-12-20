@@ -21,6 +21,7 @@ using ClinicFlow.Server.Modules.MedicalRecords.Api;
 using ClinicFlow.Server.Modules.MedicalRecords.Services;
 using ClinicFlow.Server.Modules.Notifications.Api;
 using ClinicFlow.Server.Modules.Notifications.Services;
+using ClinicFlow.Server.Modules.Realtime;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -153,6 +154,8 @@ else
 }
 
 builder.Services.AddSingleton<RedisCacheHelper>();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IClinicRealtimeNotifier, ClinicRealtimeNotifier>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<SlotEngine>();
@@ -213,6 +216,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         {
             OnMessageReceived = ctx =>
             {
+                if (string.IsNullOrEmpty(ctx.Token) &&
+                    ctx.HttpContext.Request.Path.StartsWithSegments("/hubs") &&
+                    ctx.Request.Query.TryGetValue("access_token", out var accessToken) &&
+                    !string.IsNullOrWhiteSpace(accessToken))
+                {
+                    ctx.Token = accessToken;
+                }
                 if (string.IsNullOrEmpty(ctx.Token) &&
                     ctx.Request.Cookies.TryGetValue(TokenService.AccessCookieName, out var cookieToken))
                 {
@@ -281,7 +291,7 @@ app.Use(async (ctx, next) =>
             "font-src 'self' https://fonts.gstatic.com data:; " +
             "img-src 'self' https://res.cloudinary.com https://*.googleusercontent.com data: blob:; " +
             "frame-src https://accounts.google.com; " +
-            "connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com; " +
+            "connect-src 'self' ws: wss: https://accounts.google.com https://oauth2.googleapis.com; " +
             "object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
         return Task.CompletedTask;
     });
@@ -339,6 +349,7 @@ app.MapAppointmentEndpoints();
 app.MapMedicalRecordEndpoints();
 app.MapNotificationEndpoints();
 app.MapAdminAnalyticsEndpoints();
+app.MapHub<ClinicHub>("/hubs/clinic");
 app.MapFallbackToFile("/index.html");
 
 var enableDemoData = app.Configuration.GetValue("Seed:EnableDemoData", true);

@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewCh
 import { Router } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
 import { I18nService } from './core/services/i18n.service';
+import { RealtimeService } from './core/services/realtime.service';
 import { ToastService } from './core/services/toast.service';
 
 @Component({
@@ -14,6 +15,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthService);
   readonly toast = inject(ToastService);
+  readonly realtime = inject(RealtimeService);
   private readonly router = inject(Router);
   private readonly ngZone = inject(NgZone);
 

@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { resolveAssetUrl } from '../../core/api-config';
 import { Doctor, Specialty } from '../../core/models/api.models';
 import { ClinicApiService } from '../../core/services/clinic-api.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { RealtimeService } from '../../core/services/realtime.service';
 import { ToastService } from '../../core/services/toast.service';
 import { GlassNumberComponent } from '../../shared/glass-number.component';
 import { GlassSelectComponent, GlassSelectOption } from '../../shared/glass-select.component';
@@ -22,6 +24,8 @@ export class AdminDirectoryComponent implements OnInit {
   readonly i18n = inject(I18nService);
   private readonly api = inject(ClinicApiService);
   private readonly toast = inject(ToastService);
+  private readonly realtime = inject(RealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly specialties = signal<Specialty[]>([]);
   readonly doctors = signal<Doctor[]>([]);
@@ -52,6 +56,10 @@ export class AdminDirectoryComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+
+    this.realtime.directoryChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.load());
   }
 
   load(): void {

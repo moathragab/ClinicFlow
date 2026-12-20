@@ -8,7 +8,9 @@ using ClinicFlow.Server.Modules.Directory.Contracts;
 using ClinicFlow.Server.Modules.Identity.Contracts;
 using ClinicFlow.Server.Modules.MedicalRecords.Contracts;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -330,6 +332,194 @@ public sealed class ClinicFlowIntegrationTests(ClinicFlowApiFactory factory) : I
             await db.RefreshTokens.Where(t => t.UserId == customDoc.UserId).ExecuteDeleteAsync();
             await db.Users.Where(u => u.Id == customDoc.UserId).ExecuteDeleteAsync();
         }
+    }
+
+    [Fact]
+    public async Task RealtimeSignalR_BroadcastsEventsWithRoleIsolation()
+    {
+        var (adminClient, adminToken) = await CreateAuthenticatedMobileClientWithTokenAsync("admin@clinicflow.dev", "Admin123!");
+        var (patientClient, patientId, patientToken) = await RegisterMobilePatientWithTokenAsync($"rt_{Guid.NewGuid():N}@clinicflow.dev", "Realtime Patient");
+        var (docClient, docToken) = await CreateAuthenticatedMobileClientWithTokenAsync("layla@clinicflow.dev", "Doctor123!");
+
+        var specialties = await adminClient.GetFromJsonAsync<List<SpecialtyDto>>("/api/directory/specialties");
+        var customEmail = $"rt_doc_{Guid.NewGuid():N}@clinicflow.dev";
+        var createDocRes = await adminClient.PostAsJsonAsync("/api/directory/doctors", new CreateDoctorRequest(
+            customEmail, "Dr. Realtime Isolated", "د. معزول", "Doctor123!", specialties![0].Id,
+            "Isolated bio", "Room 901", 60m, 4));
+        createDocRes.EnsureSuccessStatusCode();
+        var customDoc = await createDocRes.Content.ReadFromJsonAsync<DoctorDto>();
+
+        var (_, customToken) = await CreateAuthenticatedMobileClientWithTokenAsync(customEmail, "Doctor123!");
+
+        var anonHub = BuildTestHubConnection(null);
+        var patientHub = BuildTestHubConnection(patientToken);
+        var laylaHub = BuildTestHubConnection(docToken);
+        var adminHub = BuildTestHubConnection(adminToken);
+        var customDocHub = BuildTestHubConnection(customToken);
+
+        var anonPulseTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var anonApptReceived = false;
+        var patientBookedTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var laylaBookedTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var adminBookedTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var customDocApptReceived = false;
+        var patientCheckedInTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var laylaCheckedInTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var patientRecordTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var adminRecordReceived = false;
+        var customDocRecordReceived = false;
+
+        anonHub.On<JsonElement>("ClinicPulseChanged", _ => anonPulseTcs.TrySetResult(true));
+        anonHub.On<JsonElement>("AppointmentUpdated", _ => anonApptReceived = true);
+        customDocHub.On<JsonElement>("AppointmentUpdated", _ => customDocApptReceived = true);
+        customDocHub.On<JsonElement>("MedicalRecordUpdated", _ => customDocRecordReceived = true);
+        adminHub.On<JsonElement>("MedicalRecordUpdated", _ => adminRecordReceived = true);
+
+        patientHub.On<JsonElement>("AppointmentUpdated", payload =>
+        {
+            var status = payload.GetProperty("status").GetString() ?? "";
+            if (status == "Confirmed") patientBookedTcs.TrySetResult(status);
+            if (status == "CheckedIn") patientCheckedInTcs.TrySetResult(status);
+        });
+        laylaHub.On<JsonElement>("AppointmentUpdated", payload =>
+        {
+            var status = payload.GetProperty("status").GetString() ?? "";
+            if (status == "Confirmed") laylaBookedTcs.TrySetResult(status);
+            if (status == "CheckedIn") laylaCheckedInTcs.TrySetResult(status);
+        });
+        adminHub.On<JsonElement>("AppointmentUpdated", payload =>
+        {
+            var status = payload.GetProperty("status").GetString() ?? "";
+            if (status == "Confirmed") adminBookedTcs.TrySetResult(status);
+        });
+        patientHub.On<JsonElement>("MedicalRecordUpdated", payload =>
+        {
+            var action = payload.GetProperty("action").GetString() ?? "";
+            patientRecordTcs.TrySetResult(action);
+        });
+
+        Guid? createdApptId = null;
+        Guid? createdRecordId = null;
+        try
+        {
+            await Task.WhenAll(
+                anonHub.StartAsync(),
+                patientHub.StartAsync(),
+                laylaHub.StartAsync(),
+                adminHub.StartAsync(),
+                customDocHub.StartAsync());
+
+            await Task.WhenAll(
+                anonHub.InvokeAsync("Ready"),
+                patientHub.InvokeAsync("Ready"),
+                laylaHub.InvokeAsync("Ready"),
+                adminHub.InvokeAsync("Ready"),
+                customDocHub.InvokeAsync("Ready"));
+
+            var doctors = await patientClient.GetFromJsonAsync<List<DoctorDto>>("/api/directory/doctors");
+            var layla = doctors!.First(d => d.FullName.Contains("Layla", StringComparison.OrdinalIgnoreCase));
+            var daysUntilTuesday = ((int)DayOfWeek.Tuesday - (int)DateTime.UtcNow.DayOfWeek + 7) % 7;
+            if (daysUntilTuesday == 0) daysUntilTuesday = 7;
+            var slotDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(daysUntilTuesday + 21));
+            var slots = await patientClient.GetFromJsonAsync<List<TimeSlotDto>>($"/api/appointments/slots?doctorId={layla.Id}&date={slotDate:yyyy-MM-dd}");
+            var slot = slots!.First(s => s.IsAvailable);
+
+            var bookRes = await patientClient.PostAsJsonAsync("/api/appointments", new BookAppointmentRequest(layla.Id, slot.StartAtUtc, "SignalR Test"));
+            Assert.Equal(HttpStatusCode.Created, bookRes.StatusCode);
+            var appt = await bookRes.Content.ReadFromJsonAsync<AppointmentDto>();
+            Assert.NotNull(appt);
+            createdApptId = appt.Id;
+
+            Assert.True(await anonPulseTcs.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal("Confirmed", await patientBookedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal("Confirmed", await laylaBookedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal("Confirmed", await adminBookedTcs.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+
+            var checkInRes = await adminClient.PostAsync($"/api/appointments/check-in/{Uri.EscapeDataString(appt.CheckInToken)}", null);
+            Assert.Equal(HttpStatusCode.OK, checkInRes.StatusCode);
+            Assert.Equal("CheckedIn", await patientCheckedInTcs.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal("CheckedIn", await laylaCheckedInTcs.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+
+            var recRes = await docClient.PostAsJsonAsync("/api/records", new UpsertMedicalRecordRequest(
+                appt.Id, "Normal Sinus Rhythm", "Realtime check OK.", "120/80", 72, 36.6m, []));
+            Assert.Equal(HttpStatusCode.OK, recRes.StatusCode);
+            var rec = await recRes.Content.ReadFromJsonAsync<MedicalRecordDto>();
+            createdRecordId = rec?.Id;
+
+            Assert.Equal("created", await patientRecordTcs.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+
+            await Task.Delay(150);
+            Assert.False(anonApptReceived);
+            Assert.False(customDocApptReceived);
+            Assert.False(customDocRecordReceived);
+            Assert.False(adminRecordReceived);
+        }
+        finally
+        {
+            await Task.WhenAll(
+                anonHub.DisposeAsync().AsTask(),
+                patientHub.DisposeAsync().AsTask(),
+                laylaHub.DisposeAsync().AsTask(),
+                adminHub.DisposeAsync().AsTask(),
+                customDocHub.DisposeAsync().AsTask());
+
+            await CleanupTestUsersAndAppointmentsAsync(
+                [patientId],
+                createdApptId.HasValue ? [createdApptId.Value] : [],
+                createdRecordId.HasValue ? [createdRecordId.Value] : []);
+
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            if (customDoc is not null)
+            {
+                await db.DoctorSchedules.Where(s => s.DoctorId == customDoc.Id).ExecuteDeleteAsync();
+                await db.Doctors.Where(d => d.Id == customDoc.Id).ExecuteDeleteAsync();
+                await db.RefreshTokens.Where(t => t.UserId == customDoc.UserId).ExecuteDeleteAsync();
+                await db.Users.Where(u => u.Id == customDoc.UserId).ExecuteDeleteAsync();
+            }
+        }
+    }
+
+    private HubConnection BuildTestHubConnection(string? accessToken)
+    {
+        return new HubConnectionBuilder()
+            .WithUrl(new Uri(factory.Server.BaseAddress, "/hubs/clinic"), opts =>
+            {
+                opts.HttpMessageHandlerFactory = _ => factory.Server.CreateHandler();
+                opts.WebSocketFactory = async (context, ct) =>
+                {
+                    var wsClient = factory.Server.CreateWebSocketClient();
+                    return await wsClient.ConnectAsync(context.Uri, ct);
+                };
+                if (!string.IsNullOrEmpty(accessToken))
+                {
+                    opts.AccessTokenProvider = () => Task.FromResult<string?>(accessToken);
+                }
+            })
+            .Build();
+    }
+
+    private async Task<(HttpClient Client, string AccessToken)> CreateAuthenticatedMobileClientWithTokenAsync(string email, string password)
+    {
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Client-Type", "mobile");
+        var res = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest(email, password));
+        res.EnsureSuccessStatusCode();
+        var auth = await res.Content.ReadFromJsonAsync<MobileAuthResponse>();
+        Assert.False(string.IsNullOrEmpty(auth?.AccessToken));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.AccessToken);
+        return (client, auth.AccessToken);
+    }
+
+    private async Task<(HttpClient Client, Guid UserId, string AccessToken)> RegisterMobilePatientWithTokenAsync(string email, string fullName)
+    {
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Client-Type", "mobile");
+        var res = await client.PostAsJsonAsync("/api/auth/register", new RegisterRequest(email, fullName, "Pass123!"));
+        res.EnsureSuccessStatusCode();
+        var auth = await res.Content.ReadFromJsonAsync<MobileAuthResponse>();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.AccessToken);
+        return (client, auth.Id, auth.AccessToken);
     }
 
     private async Task<(HttpClient Client, Guid UserId)> RegisterMobilePatientAsync(string email, string fullName)
