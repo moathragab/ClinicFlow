@@ -386,7 +386,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ],
                         ),
                 ),
-              if (kDebugMode || const bool.fromEnvironment('CLINICFLOW_SHOW_DEMO')) ...[
+              if (const bool.fromEnvironment('CLINICFLOW_SHOW_DEMO', defaultValue: true)) ...[
                 const SizedBox(height: 18),
                 Divider(color: Colors.white.withValues(alpha: 0.1)),
                 const SizedBox(height: 10),

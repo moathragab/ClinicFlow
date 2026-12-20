@@ -173,6 +173,18 @@ void main() {
     await tester.tap(find.text('EN'));
     await tester.pump();
     expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Demo Accounts — Instant Role Preview'), findsOneWidget);
+    expect(find.text('Patient (Omar)'), findsOneWidget);
+    expect(find.text('Patient (Sara)'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -180));
+    await tester.pump();
+    await tester.tap(find.text('Patient (Sara)'));
+    await tester.pump();
+    expect(find.text('sara.patient@clinicflow.dev'), findsOneWidget);
+    await tester.tap(find.text('Patient (Omar)'));
+    await tester.pump();
+    expect(tester.widget<EditableText>(find.byType(EditableText).first).controller.text, 'patient@clinicflow.dev');
 
     // Simulate finger touch & drag across the screen to trigger TouchGlassOverlay
     final gesture = await tester.startGesture(const Offset(180, 300));
