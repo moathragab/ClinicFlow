@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
 import { I18nService } from './core/services/i18n.service';
@@ -19,8 +19,6 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly ngZone = inject(NgZone);
 
-  @ViewChild('cursorEl') private cursorRef?: ElementRef<HTMLDivElement>;
-
   readonly bokehDots = Array.from({ length: 14 }, (_, idx) => ({
     left: `${(idx * 7.3 + 4) % 96}%`,
     size: `${4 + (idx % 5) * 2}px`,
@@ -28,7 +26,6 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     delay: `${-(idx * 1.9)}s`
   }));
 
-  private cursorClassEnabled = false;
   private rafId: number | null = null;
   private lastEvent: PointerEvent | null = null;
   private cleanupListeners: Array<() => void> = [];
@@ -43,25 +40,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     this.ngZone.runOutsideAngular(() => {
       const onMove = (event: PointerEvent) => {
+        if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
         this.lastEvent = event;
         if (this.rafId === null) {
           this.rafId = window.requestAnimationFrame(() => {
             this.rafId = null;
-            if (this.lastEvent) this.applyPointerFrame(this.lastEvent);
+            if (this.lastEvent) this.applySpotlightFrame(this.lastEvent);
           });
         }
       };
 
-      const onLeave = () => {
-        this.cursorRef?.nativeElement.classList.remove('active');
-      };
-
       document.addEventListener('pointermove', onMove, { passive: true });
-      document.addEventListener('pointerleave', onLeave, { passive: true });
-      this.cleanupListeners.push(
-        () => document.removeEventListener('pointermove', onMove),
-        () => document.removeEventListener('pointerleave', onLeave)
-      );
+      this.cleanupListeners.push(() => document.removeEventListener('pointermove', onMove));
     });
   }
 
@@ -72,42 +62,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       window.cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
-    if (typeof document !== 'undefined') {
-      document.documentElement.classList.remove('cf-cursor-on');
-    }
   }
 
-  private applyPointerFrame(event: PointerEvent): void {
+  private applySpotlightFrame(event: PointerEvent): void {
     const target = event.target as HTMLElement | null;
-    const cursorEl = this.cursorRef?.nativeElement;
-
-    if (cursorEl && (event.pointerType === 'mouse' || event.pointerType === 'pen')) {
-      const overIframe = target?.tagName === 'IFRAME' || Boolean(target?.closest('iframe'));
-      if (overIframe) {
-        cursorEl.classList.remove('active');
-        if (this.cursorClassEnabled) {
-          document.documentElement.classList.remove('cf-cursor-on');
-          this.cursorClassEnabled = false;
-        }
-      } else {
-        if (!this.cursorClassEnabled) {
-          document.documentElement.classList.add('cf-cursor-on');
-          this.cursorClassEnabled = true;
-        }
-        cursorEl.classList.add('active');
-        cursorEl.style.transform = `translate3d(${event.clientX - 3}px, ${event.clientY - 3}px, 0)`;
-
-        const isTextInput = Boolean(
-          target?.closest('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="date"]), textarea')
-        );
-        const isInteractive = !isTextInput && Boolean(
-          target?.closest('a, button, select, label, [role="button"], [role="option"], input[type="date"], input[type="file"]')
-        );
-        cursorEl.classList.toggle('text-mode', isTextInput);
-        cursorEl.classList.toggle('hovering', isInteractive);
-      }
-    }
-
     const bento = target?.closest('.bento') as HTMLElement | null;
     if (bento) {
       const rect = bento.getBoundingClientRect();

@@ -89,27 +89,6 @@
   </main>
 </div>
 
-<!-- Unified Living Custom Cursor (Desktop, driven outside Angular Zone) -->
-<div #cursorEl class="cf-cursor" aria-hidden="true">
-  <svg class="cf-cursor-svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-    <defs>
-      <linearGradient id="cfCursorGrad" x1="2" y1="2" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" style="stop-color: var(--c-1)" />
-        <stop offset="55%" style="stop-color: var(--c-2)" />
-        <stop offset="100%" style="stop-color: var(--c-w)" />
-      </linearGradient>
-    </defs>
-    <path
-      d="M3.2 2.6 L19.4 10.6 L12.3 13.1 L9.7 20.1 Z"
-      fill="url(#cfCursorGrad)"
-      stroke="#051113"
-      stroke-width="1.65"
-      stroke-linejoin="round"
-    />
-  </svg>
-  <span class="cf-cursor-ibeam"></span>
-</div>
-
 <!-- Toast Notifications -->
 @if (toast.items().length > 0) {
   <div role="status" aria-live="polite" class="cf-toast-stack">
