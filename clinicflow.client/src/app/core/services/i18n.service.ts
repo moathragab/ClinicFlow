@@ -215,13 +215,24 @@ export class I18nService {
   }
 
   formatRoom(room: string): string {
-    if (!this.isArabic()) return room;
-    return room.replace(/^Room\s+/i, 'غرفة ');
+    const normalized = this.toEnglishDigits(room);
+    if (!this.isArabic()) return normalized;
+    return normalized.replace(/^Room\s+/i, 'غرفة ');
   }
 
   formatSlot(label: string): string {
-    if (!this.isArabic()) return label;
-    return label.replace(/AM/g, 'ص').replace(/PM/g, 'م');
+    const normalized = this.toEnglishDigits(label);
+    if (!this.isArabic()) return normalized;
+    return normalized.replace(/AM/g, 'ص').replace(/PM/g, 'م');
+  }
+
+  toEnglishDigits(value: string | number | null | undefined): string {
+    if (value === null || value === undefined) return '';
+    return String(value)
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+      .replace(/\u066B/g, '.')
+      .replace(/\u066C/g, '');
   }
 
   roleLabel(role: string): string {
@@ -235,13 +246,13 @@ export class I18nService {
   formatDate(value: string | Date | null | undefined, style: 'short' | 'datetime' = 'datetime'): string {
     if (!value) return '--';
     const date = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(date.getTime())) return String(value);
-    const locale = this.isArabic() ? 'ar-EG' : 'en-US';
+    if (Number.isNaN(date.getTime())) return this.toEnglishDigits(String(value));
+    const locale = this.isArabic() ? 'ar-EG-u-nu-latn' : 'en-US';
     const opts: Intl.DateTimeFormatOptions =
       style === 'short'
-        ? { month: 'short', day: 'numeric', year: 'numeric' }
-        : { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-    return new Intl.DateTimeFormat(locale, opts).format(date);
+        ? { month: 'short', day: 'numeric', year: 'numeric', numberingSystem: 'latn' }
+        : { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' };
+    return this.toEnglishDigits(new Intl.DateTimeFormat(locale, opts).format(date));
   }
 
   isArabic(): boolean {
@@ -259,7 +270,7 @@ export class I18nService {
 
   private applyDocumentDirection(lang: Lang): void {
     if (typeof document === 'undefined') return;
-    document.documentElement.lang = lang;
+    document.documentElement.lang = lang === 'ar' ? 'ar-u-nu-latn' : 'en';
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title = lang === 'ar' ? 'ClinicFlow — رعاية طبية ذكية' : 'ClinicFlow — Smart Clinical Care';
   }

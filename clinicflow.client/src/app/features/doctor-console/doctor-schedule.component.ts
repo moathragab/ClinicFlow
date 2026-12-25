@@ -8,11 +8,12 @@ import { I18nService } from '../../core/services/i18n.service';
 import { ToastService } from '../../core/services/toast.service';
 import { GlassNumberComponent } from '../../shared/glass-number.component';
 import { GlassSelectComponent, GlassSelectOption } from '../../shared/glass-select.component';
+import { GlassTimeComponent } from '../../shared/glass-time.component';
 
 @Component({
   selector: 'app-doctor-schedule',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, GlassSelectComponent, GlassNumberComponent],
+  imports: [CommonModule, FormsModule, RouterModule, GlassSelectComponent, GlassNumberComponent, GlassTimeComponent],
   templateUrl: './doctor-schedule.component.html',
   styleUrl: './doctor-schedule.component.css'
 })

@@ -19,6 +19,13 @@
     @if (loading()) {
       <div class="skeleton skel-sched"></div>
     } @else {
+      <div class="sched-cols-head" aria-hidden="true">
+        <span>{{ i18n.isArabic() ? 'اليوم' : 'Day' }}</span>
+        <span>{{ i18n.isArabic() ? 'الحالة' : 'Status' }}</span>
+        <span>{{ i18n.isArabic() ? 'من الساعة' : 'Start Time' }}</span>
+        <span>{{ i18n.isArabic() ? 'إلى الساعة' : 'End Time' }}</span>
+        <span>{{ i18n.isArabic() ? 'المدة (د)' : 'Slot (min)' }}</span>
+      </div>
       <div class="days-list">
         @for (d of days(); track d.dayOfWeek) {
           <div class="day-row">
@@ -30,8 +37,18 @@
             >
               {{ d.isWorkingDay ? i18n.t('openDay') : i18n.t('offDay') }}
             </button>
-            <input class="cf-input tabular-nums" type="time" [(ngModel)]="d.startTime" [disabled]="!d.isWorkingDay" />
-            <input class="cf-input tabular-nums" type="time" [(ngModel)]="d.endTime" [disabled]="!d.isWorkingDay" />
+            <app-glass-time
+              [value]="d.startTime"
+              [disabled]="!d.isWorkingDay"
+              [ariaLabel]="(i18n.isArabic() ? 'بداية الدوام ليوم ' : 'Start time for ') + i18n.dayName(d.dayOfWeek)"
+              (valueChange)="d.startTime = $event"
+            />
+            <app-glass-time
+              [value]="d.endTime"
+              [disabled]="!d.isWorkingDay"
+              [ariaLabel]="(i18n.isArabic() ? 'نهاية الدوام ليوم ' : 'End time for ') + i18n.dayName(d.dayOfWeek)"
+              (valueChange)="d.endTime = $event"
+            />
             <app-glass-number
               [value]="d.slotMinutes"
               [min]="15"

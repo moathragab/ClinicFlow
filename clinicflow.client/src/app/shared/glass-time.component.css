@@ -1,0 +1,171 @@
+.gt-root {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.gt-root.open {
+  z-index: 75;
+}
+
+.gt-root.disabled {
+  opacity: 0.5;
+}
+
+.gt-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.66rem 0.85rem;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--t-main);
+  background: rgba(4, 10, 12, 0.55);
+  border: 1px solid color-mix(in srgb, var(--c-1) 20%, rgba(255, 255, 255, 0.10));
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.gt-trigger:hover:not(:disabled),
+.gt-root.open .gt-trigger {
+  border-color: var(--c-1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-1) 18%, transparent);
+  background: rgba(6, 16, 20, 0.8);
+}
+
+.gt-trigger:disabled {
+  cursor: not-allowed;
+}
+
+.gt-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.gt-icon {
+  color: var(--c-1);
+  flex-shrink: 0;
+}
+
+.gt-value {
+  white-space: nowrap;
+}
+
+.gt-caret {
+  color: var(--c-1);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.gt-caret.rotated {
+  transform: rotate(180deg);
+}
+
+.gt-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline: 0;
+  min-width: 175px;
+  z-index: 85;
+  padding: 0.55rem;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--glass-tint) 94%, #040a0c);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  border: 1px solid color-mix(in srgb, var(--c-1) 38%, rgba(255, 255, 255, 0.14));
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.gt-manual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gt-manual-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--t-muted);
+  margin-inline-end: 0.2rem;
+}
+
+.gt-hm-input {
+  width: 44px;
+  text-align: center;
+  padding: 0.32rem 0.25rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--t-main);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.gt-hm-input:focus {
+  border-color: var(--c-1);
+}
+
+.gt-sep {
+  font-weight: 800;
+  color: var(--c-1);
+}
+
+.gt-list {
+  max-height: 210px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.gt-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.48rem 0.7rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--t-main);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.gt-option:hover {
+  background: color-mix(in srgb, var(--c-1) 14%, rgba(255, 255, 255, 0.05));
+}
+
+.gt-option.active {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--c-1) 24%, transparent),
+    color-mix(in srgb, var(--c-2) 16%, transparent)
+  );
+  color: var(--c-1);
+  font-weight: 700;
+}
+
+.gt-24h {
+  font-size: 0.72rem;
+  color: var(--t-subtle);
+}
+
+.gt-option.active .gt-24h {
+  color: var(--c-1);
+}

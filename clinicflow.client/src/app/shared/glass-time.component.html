@@ -1,0 +1,73 @@
+<div class="gt-root" [class.open]="open()" [class.disabled]="disabled">
+  <button
+    type="button"
+    class="gt-trigger"
+    lang="en-US"
+    aria-haspopup="listbox"
+    [attr.aria-label]="ariaLabel || null"
+    [attr.aria-expanded]="open()"
+    [disabled]="disabled"
+    (click)="toggle($event)"
+  >
+    <span class="gt-left">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="gt-icon" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <polyline points="12 7 12 12 15 14" />
+      </svg>
+      <span class="gt-value tabular-nums">{{ displayLabel() }}</span>
+    </span>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="gt-caret" [class.rotated]="open()" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  @if (open()) {
+    <div class="gt-popover" (click)="$event.stopPropagation()">
+      <div class="gt-manual" dir="ltr" lang="en-US">
+        <span class="gt-manual-label">24h</span>
+        <input
+          class="gt-hm-input tabular-nums"
+          type="text"
+          inputmode="numeric"
+          lang="en-US"
+          dir="ltr"
+          maxlength="2"
+          [value]="hourText()"
+          (input)="onHourInput($event)"
+          (blur)="onManualBlur()"
+          aria-label="Hour (00-23)"
+        />
+        <span class="gt-sep">:</span>
+        <input
+          class="gt-hm-input tabular-nums"
+          type="text"
+          inputmode="numeric"
+          lang="en-US"
+          dir="ltr"
+          maxlength="2"
+          [value]="minuteText()"
+          (input)="onMinuteInput($event)"
+          (blur)="onManualBlur()"
+          aria-label="Minute (00-59)"
+        />
+      </div>
+
+      <div class="gt-list" role="listbox">
+        @for (opt of options; track opt.value) {
+          <button
+            type="button"
+            role="option"
+            lang="en-US"
+            [attr.aria-selected]="opt.value === normalizedValue()"
+            class="gt-option tabular-nums"
+            [class.active]="opt.value === normalizedValue()"
+            (click)="pick(opt.value, $event)"
+          >
+            <span>{{ formatOptionLabel(opt) }}</span>
+            <span class="gt-24h" dir="ltr">{{ opt.value }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>
